@@ -6,7 +6,7 @@
 
 .header {
   display: flex;
-  width: min(1440px, calc(100% - 96px));
+  width: min(1440px, calc(100% - clamp(24px, 6vw, 96px)));
   margin: 0 auto;
   padding: 28px 0;
   align-items: center;
@@ -16,8 +16,13 @@
 
 .brand {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 14px;
+}
+
+.brand > div {
+  min-width: 0;
 }
 
 .brandMark {
@@ -53,6 +58,7 @@
 }
 
 .localBadge {
+  flex: 0 0 auto;
   padding: 8px 11px;
   border: 1px solid var(--line);
   color: var(--muted);
@@ -72,9 +78,9 @@
 }
 
 .main {
-  width: min(1440px, calc(100% - 96px));
+  width: min(1440px, calc(100% - clamp(24px, 6vw, 96px)));
   margin: 0 auto;
-  padding: 68px 0 92px;
+  padding: clamp(40px, 6vw, 68px) 0 clamp(56px, 7vw, 92px);
   flex: 1;
 }
 
@@ -148,7 +154,7 @@
   display: grid;
   margin: 52px 0 64px;
   padding: 30px 34px;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 24px;
   border: 1px dashed #46544e;
@@ -389,9 +395,11 @@
 
 .footer {
   display: flex;
-  width: min(1440px, calc(100% - 96px));
+  width: min(1440px, calc(100% - clamp(24px, 6vw, 96px)));
   margin: 0 auto;
   padding: 20px 0 28px;
+  gap: 16px;
+  flex-wrap: wrap;
   justify-content: space-between;
   border-top: 1px solid var(--line);
   color: var(--muted);
@@ -413,5 +421,58 @@
 @media (max-width: 1200px) {
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .counter {
+    width: 100%;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .header {
+    padding: 20px 0;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .dropZone {
+    margin: 36px 0 48px;
+    padding: 24px;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .dropZone .primaryButton {
+    width: 100%;
+    grid-column: 1 / -1;
+  }
+
+  .sectionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sectionHeading h2 {
+    margin-bottom: 0;
+  }
+
+  .sectionHeading span {
+    margin-bottom: 14px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

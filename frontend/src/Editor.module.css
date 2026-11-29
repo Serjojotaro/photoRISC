@@ -1,5 +1,6 @@
 .editor {
-  width: min(1560px, calc(100% - 64px));
+  width: min(1560px, calc(100% - clamp(24px, 4vw, 64px)));
+  min-width: 0;
   margin: 0 auto;
   padding: 34px 0 72px;
   flex: 1;
@@ -7,7 +8,7 @@
 
 .topbar {
   display: grid;
-  grid-template-columns: 180px 1fr auto;
+  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr) auto;
   align-items: center;
   gap: 24px;
   margin-bottom: 26px;
@@ -40,6 +41,7 @@
 }
 
 .titleBlock {
+  min-width: 0;
   text-align: center;
 }
 
@@ -85,9 +87,12 @@
 
 .workspace {
   display: grid;
-  height: min(820px, calc(100vh - 190px));
-  min-height: 620px;
-  grid-template-columns: 250px minmax(460px, 1fr) 360px;
+  height: clamp(520px, calc(100vh - 240px), 820px);
+  min-height: 0;
+  grid-template-columns:
+    clamp(220px, 18vw, 250px)
+    minmax(0, 1fr)
+    clamp(300px, 26vw, 360px);
   border: 1px solid var(--line);
   background: rgba(8, 12, 11, 0.72);
 }
@@ -213,6 +218,16 @@
   color: var(--muted);
   font-size: 10px;
   line-height: 1.4;
+}
+
+.codecBadge {
+  margin-top: 2px;
+  color: #ffb26b;
+  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: 8px;
+  font-style: normal;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
 .previewHeading {
@@ -437,6 +452,14 @@
   line-height: 1.45;
 }
 
+.paramsHeading .codecWarning {
+  margin-top: 8px;
+  padding: 7px 8px;
+  border-left: 2px solid #ffb26b;
+  color: #e0b88e;
+  background: rgba(255, 178, 107, 0.06);
+}
+
 .control {
   display: block;
   margin-top: 16px;
@@ -587,12 +610,111 @@
   }
 }
 
-@media (max-width: 1320px) {
+@media (max-width: 1280px) {
   .workspace {
-    grid-template-columns: 220px minmax(400px, 1fr) 330px;
+    grid-template-columns:
+      minmax(200px, 220px)
+      minmax(0, 1fr)
+      minmax(280px, 320px);
+  }
+}
+
+@media (max-width: 1080px) {
+  .editor {
+    width: calc(100% - 32px);
   }
 
+  .workspace {
+    height: auto;
+    grid-template-areas:
+      "effects preview"
+      "operations operations";
+    grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+  }
+
+  .effectsPanel {
+    max-height: clamp(440px, 62vh, 620px);
+    grid-area: effects;
+  }
+
+  .previewPanel {
+    height: clamp(440px, 62vh, 620px);
+    grid-area: preview;
+  }
+
+  .operationsPanel {
+    border-top: 1px solid var(--line);
+    border-left: 0;
+    grid-area: operations;
+  }
+}
+
+@media (max-width: 760px) {
   .editor {
-    width: calc(100% - 40px);
+    width: calc(100% - 24px);
+    padding-top: 22px;
+  }
+
+  .topbar {
+    grid-template-areas:
+      "back save"
+      "title title";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 14px;
+  }
+
+  .backButton {
+    grid-area: back;
+  }
+
+  .titleBlock {
+    grid-area: title;
+    text-align: left;
+  }
+
+  .saveButton {
+    grid-area: save;
+  }
+
+  .workspace {
+    grid-template-areas:
+      "preview"
+      "effects"
+      "operations";
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .effectsPanel {
+    max-height: min(420px, 55vh);
+    padding: 16px;
+    border-top: 1px solid var(--line);
+    border-right: 0;
+  }
+
+  .previewPanel {
+    height: clamp(360px, 58vh, 560px);
+    padding: 14px;
+  }
+
+  .recipeBar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .saveButton {
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .previewPanel {
+    height: clamp(300px, 54vh, 440px);
+  }
+
+  .previewCanvas img {
+    top: 10px;
+    left: 10px;
+    width: calc(100% - 20px);
+    height: calc(100% - 20px);
   }
 }

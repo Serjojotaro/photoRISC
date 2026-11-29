@@ -5,6 +5,14 @@ import pytest
 from pydantic import ValidationError
 
 from app.effects import EFFECT_REGISTRY, get_effect
+from app.effects.codec_base import JPEGCodecEffect
+
+
+PIXEL_EFFECT_IDS = [
+    effect_id
+    for effect_id, effect in EFFECT_REGISTRY.items()
+    if not isinstance(effect, JPEGCodecEffect)
+]
 
 
 def sample_image(channels: int = 3) -> np.ndarray:
@@ -38,6 +46,12 @@ def test_registry_contains_release_effects() -> None:
         "block_displacement",
         "interlacing",
         "jpeg_recompression",
+        "jpeg_dct_corruption",
+        "jpeg_quantization_break",
+        "jpeg_chroma_collapse",
+        "jpeg_entropy_splice",
+        "jpeg_scan_truncate",
+        "jpeg_marker_damage",
         "pixel_sort",
         "posterize",
         "vhs_crt",
@@ -46,7 +60,7 @@ def test_registry_contains_release_effects() -> None:
 
 
 @pytest.mark.parametrize("channels", [3, 4])
-@pytest.mark.parametrize("effect_id", sorted(EFFECT_REGISTRY))
+@pytest.mark.parametrize("effect_id", sorted(PIXEL_EFFECT_IDS))
 def test_every_effect_preserves_shape_and_input(effect_id: str, channels: int) -> None:
     effect = EFFECT_REGISTRY[effect_id]
     image = sample_image(channels)
