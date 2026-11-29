@@ -10,7 +10,6 @@ from app.config import Settings
 from app.rendering import process_render_job
 from app.thumbnails import process_thumbnail_job
 
-
 logger = logging.getLogger(__name__)
 _running = True
 

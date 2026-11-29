@@ -12,7 +12,6 @@ from app.effects import get_effect
 from app.errors import APIError
 from app.schemas import OperationInput
 
-
 MAX_OPERATIONS = 30
 
 

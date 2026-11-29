@@ -13,7 +13,6 @@ from app import db
 from app.config import Settings
 from app.errors import APIError
 
-
 CHUNK_SIZE = 1024 * 1024
 CONTROL_CHARACTERS = re.compile(r"[\x00-\x1f\x7f]")
 

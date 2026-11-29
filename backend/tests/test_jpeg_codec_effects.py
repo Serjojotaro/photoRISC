@@ -13,7 +13,6 @@ from app.rendering import apply_codec_effect
 from app.worker import process_next_job
 from tests.conftest import make_jpeg
 
-
 CODEC_IDS = [
     effect_id
     for effect_id, effect in EFFECT_REGISTRY.items()

@@ -11,7 +11,6 @@ from app.api import register_exception_handlers, router
 from app.build_info import BuildInfo, load_build_info
 from app.config import Settings
 
-
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",

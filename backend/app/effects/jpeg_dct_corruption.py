@@ -5,13 +5,13 @@ from typing import Literal
 import numpy as np
 from pydantic import Field
 
+from app.effects.base import StrictParams
 from app.effects.codec_base import JPEGCodecEffect
 from app.effects.jpeg_dct_utils import (
     component_indexes,
     read_blocks,
     write_blocks,
 )
-from app.effects.base import StrictParams
 from app.jpeg_codec import mutate_jpeg_coefficients
 
 

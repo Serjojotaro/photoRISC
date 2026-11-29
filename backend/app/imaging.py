@@ -11,7 +11,6 @@ from PIL import Image, ImageCms, ImageFile, ImageOps
 
 from app.config import Settings
 
-
 _TRUNCATED_DECODE_LOCK = threading.Lock()
 
 
@@ -80,7 +79,7 @@ def decode_jpeg_bytes(
             try:
                 return _decode_image(source, max_size=max_size)
             except (OSError, ValueError):
-                raise error
+                raise error from None
             finally:
                 ImageFile.LOAD_TRUNCATED_IMAGES = previous
 
