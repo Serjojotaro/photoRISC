@@ -18,6 +18,8 @@ class BaseEffect(ABC):
     category: ClassVar[str]
     implementation_version: ClassVar[int] = 1
     uses_seed: ClassVar[bool] = False
+    codec: ClassVar[str | None] = None
+    mutates_encoded_data: ClassVar[bool] = False
     params_model: ClassVar[type[StrictParams]]
 
     def default_params(self) -> dict[str, Any]:

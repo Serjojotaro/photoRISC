@@ -30,10 +30,10 @@ def test_health_and_version(client: TestClient) -> None:
     version = client.get("/api/v1/version")
     assert version.status_code == 200
     assert version.json() == {
-        "version": "0.1.2",
+        "version": "0.3.1",
         "build_sha": "abc12",
         "build_timestamp": "2026-11-22T18:30:00Z",
-        "display": "0.1.2 abc12 2026-11-22T18:30:00Z",
+        "display": "0.3.1 abc12 2026-11-22T18:30:00Z",
     }
 
 
@@ -244,10 +244,14 @@ def test_recipe_crud_and_revision_conflict(
     asset = upload(client, jpeg_bytes).json()
     effects = client.get("/api/v1/effects")
     assert effects.status_code == 200
-    assert len(effects.json()["items"]) == 17
+    assert len(effects.json()["items"]) == 23
     noise = client.get("/api/v1/effects/noise")
     assert noise.status_code == 200
     assert noise.json()["uses_seed"] is True
+    dct = client.get("/api/v1/effects/jpeg_dct_corruption")
+    assert dct.status_code == 200
+    assert dct.json()["codec"] == "jpeg"
+    assert dct.json()["mutates_encoded_data"] is True
     assert client.get("/api/v1/effects/missing").status_code == 404
 
     create_response = client.post(

@@ -28,6 +28,7 @@ const CATEGORY_NAMES: Record<string, string> = {
   compression: "Сжатие",
   analog: "Аналоговое видео",
   datamosh: "Датамош",
+  codec: "Кодек и битые данные",
 };
 
 function newSeed(): number {
@@ -431,6 +432,9 @@ export default function Editor({ asset, onBack }: Props) {
                 >
                   <span>{effect.display_name}</span>
                   <small>{effect.description}</small>
+                  {effect.mutates_encoded_data && (
+                    <em className={styles.codecBadge}>JPEG bitstream</em>
+                  )}
                 </button>
               ))}
             </section>
@@ -601,6 +605,12 @@ export default function Editor({ asset, onBack }: Props) {
               <div className={styles.paramsHeading}>
                 <h3>{selectedEffect.display_name}</h3>
                 <p>{selectedEffect.description}</p>
+                {selectedEffect.mutates_encoded_data && (
+                  <p className={styles.codecWarning}>
+                    Эффект изменяет реальный JPEG-поток. Preview и export могут
+                    отличаться из-за разного разрешения.
+                  </p>
+                )}
               </div>
               {Object.entries(selectedEffect.params_schema.properties).map(
                 ([name, schema]) => (

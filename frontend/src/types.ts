@@ -59,6 +59,8 @@ export interface EffectDefinition {
   category: string;
   implementation_version: number;
   uses_seed: boolean;
+  codec: string | null;
+  mutates_encoded_data: boolean;
   default_params: Record<string, unknown>;
   params_schema: ParamsSchema;
 }

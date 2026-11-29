@@ -59,6 +59,8 @@ class EffectResponse(BaseModel):
     category: str
     implementation_version: int
     uses_seed: bool
+    codec: str | None = None
+    mutates_encoded_data: bool = False
     default_params: dict[str, Any]
     params_schema: dict[str, Any]
 

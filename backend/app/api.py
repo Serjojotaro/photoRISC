@@ -49,6 +49,8 @@ def _effect_response(effect) -> EffectResponse:
         category=effect.category,
         implementation_version=effect.implementation_version,
         uses_seed=effect.uses_seed,
+        codec=effect.codec,
+        mutates_encoded_data=effect.mutates_encoded_data,
         default_params=effect.default_params(),
         params_schema=effect.params_schema(),
     )
