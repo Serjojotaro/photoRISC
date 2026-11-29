@@ -5,7 +5,6 @@ from pydantic import Field
 
 from app.effects.base import BaseEffect, StrictParams
 
-
 BAYER_2 = np.array([[0, 2], [3, 1]], dtype=np.float32) / 4
 BAYER_4 = np.array(
     [

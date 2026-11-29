@@ -6,7 +6,6 @@ from pathlib import Path
 
 import jpegio
 
-
 SOI = 0xD8
 EOI = 0xD9
 SOS = 0xDA

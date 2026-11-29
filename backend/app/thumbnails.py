@@ -11,7 +11,6 @@ from PIL import Image, ImageCms, ImageOps
 from app import db
 from app.config import Settings
 
-
 logger = logging.getLogger(__name__)
 
 

@@ -7,7 +7,6 @@ from pydantic import ValidationError
 from app.effects import EFFECT_REGISTRY, get_effect
 from app.effects.codec_base import JPEGCodecEffect
 
-
 PIXEL_EFFECT_IDS = [
     effect_id
     for effect_id, effect in EFFECT_REGISTRY.items()

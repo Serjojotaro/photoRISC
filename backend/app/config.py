@@ -4,7 +4,6 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-
 DEFAULT_MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 DEFAULT_MAX_IMAGE_PIXELS = 50_000_000
 
@@ -71,7 +70,7 @@ class Settings:
             directory.mkdir(parents=True, exist_ok=True)
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         project_root = Path(
             os.getenv(
                 "PROJECT_ROOT",

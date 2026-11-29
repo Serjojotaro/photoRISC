@@ -10,7 +10,6 @@ from functools import lru_cache
 
 from app.config import Settings
 
-
 VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+$")
 SHA_PATTERN = re.compile(r"^[0-9a-f]{5}$")
 

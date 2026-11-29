@@ -5,8 +5,8 @@ import uuid
 from typing import Annotated
 
 from fastapi import APIRouter, File, Query, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse, Response
 
 from app import db
 from app.config import Settings
@@ -31,7 +31,6 @@ from app.schemas import (
     VersionResponse,
 )
 from app.storage import store_upload
-
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1")
