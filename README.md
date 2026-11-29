@@ -1,83 +1,87 @@
 <div align="center">
 
+[![English](https://img.shields.io/badge/English-selected-b8ff59?style=flat-square&labelColor=111816)](README.md)
+[![Deutsch](https://img.shields.io/badge/Deutsch-switch-91a099?style=flat-square&labelColor=111816)](README.de.md)
+[![Русский](https://img.shields.io/badge/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9-switch-91a099?style=flat-square&labelColor=111816)](README.ru.md)
+
 # PhotoRISC
 
 **Local-first glitch lab for reproducible JPEG damage.**
 
-Загружайте фотографии, собирайте цепочки цифровых искажений и получайте
-результат полного размера. Оригиналы остаются неизменными.
+Upload photos, build chains of digital distortions, and export the result at full
+resolution. Your originals stay untouched.
 
 [![Version](https://img.shields.io/badge/version-0.3.1-b8ff59?style=for-the-badge&labelColor=111816)](https://github.com/Serjojotaro/photoRISC/tree/v.0.3.0)
 [![Python](https://img.shields.io/badge/Python-3.12-b8ff59?style=for-the-badge&labelColor=111816&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.116-b8ff59?style=for-the-badge&labelColor=111816&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-19-b8ff59?style=for-the-badge&labelColor=111816&logo=react&logoColor=white)](https://react.dev/)
 [![Docker](https://img.shields.io/badge/Docker_Compose-ready-b8ff59?style=for-the-badge&labelColor=111816&logo=docker&logoColor=white)](https://www.docker.com/)
-[![Tests](https://img.shields.io/badge/tests-76_%2B_4_passing-b8ff59?style=for-the-badge&labelColor=111816&logo=checkmarx&logoColor=white)](#проверки)
+[![Tests](https://img.shields.io/badge/tests-76_%2B_4_passing-b8ff59?style=for-the-badge&labelColor=111816&logo=checkmarx&logoColor=white)](#tests)
 [![GitHub stars](https://img.shields.io/github/stars/Serjojotaro/photoRISC?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/stargazers)
 [![Last commit](https://img.shields.io/github/last-commit/Serjojotaro/photoRISC/v.0.3.0?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/commits/v.0.3.0)
 
 <sub>JPEG only · Localhost only · No cloud processing · Non-destructive workflow</sub>
 
-[Возможности](#возможности) · [Быстрый старт](#docker-на-linux) · [Разработка](#локальная-разработка) · [Проверки](#проверки) · [Архитектура](#архитектура)
+[Features](#features) · [Quick start](#docker-on-linux) · [Development](#local-development) · [Tests](#tests) · [Architecture](#architecture)
 
 </div>
 
 ---
 
-> **PhotoRISC** — локальный веб-редактор для glitch-обработки изображений.
-> Пользовательские файлы не отправляются во внешние сервисы, а каждый оригинал
-> хранится отдельно и никогда не перезаписывается.
+> **PhotoRISC** is a local web editor for glitch-based image processing. Your
+> files never leave the machine, and every original is stored separately and
+> never overwritten.
 
-## Возможности
+## Features
 
 <table>
 <tr>
 <td width="33%" valign="top">
 <h3>Real JPEG damage</h3>
-Шесть эффектов изменяют реальный JPEG bitstream: DCT, DQT, Cb/Cr,
-entropy scan и Huffman/restart-маркеры.
+Six effects modify the actual JPEG bitstream: DCT coefficients, DQT tables,
+Cb/Cr channels, entropy scans, and Huffman/restart markers.
 </td>
 <td width="33%" valign="top">
 <h3>Recipe workflow</h3>
-Параметры, seed, порядок и включение операций сохраняются в версионируемых
-рецептах с undo/redo в текущей сессии.
+Parameters, seeds, operation order, and enabled state are saved in versioned
+recipes with session-level undo/redo.
 </td>
 <td width="33%" valign="top">
 <h3>Full-size export</h3>
-Быстрый preview строится на уменьшенной копии, а экспорт выполняется
-в полном разрешении в JPEG или PNG.
+Preview renders use a resized copy, while exports preserve the full image
+resolution and support JPEG or PNG output.
 </td>
 </tr>
 <tr>
 <td width="33%" valign="top">
 <h3>23 effects</h3>
-Цветовые сдвиги, pixel sorting, displacement, VHS/CRT, interlacing,
-quantization, datamosh-имитация и codec-damage.
+Color shifts, pixel sorting, displacement, VHS/CRT, interlacing, quantization,
+datamosh simulation, and codec damage.
 </td>
 <td width="33%" valign="top">
 <h3>Adaptive editor</h3>
-Рабочая область перестраивается из трёх колонок в две и одну
-при изменении размера окна браузера.
+The workspace reflows from three columns to two and then one as the browser
+window gets narrower.
 </td>
 <td width="33%" valign="top">
 <h3>Traceable builds</h3>
-Версия, пять символов Git-хэша и UTC timestamp всегда видны
-в нижней части интерфейса.
+The app version, five-character Git SHA, and UTC build timestamp are always
+visible in the footer.
 </td>
 </tr>
 </table>
 
-### Что уже работает
+### Included
 
-- библиотека JPEG с неизменяемыми оригиналами и thumbnail preview;
-- рецепты с версиями, включением и порядком операций;
-- 23 эффекта, включая реальные JPEG DCT/Q-table/entropy-повреждения;
-- неразрушающий preview и экспорт полного размера;
-- русскоязычный desktop-first интерфейс;
-- Docker Compose без Redis, Celery и внешних очередей;
-- SQLite-очередь с восстановлением прерванных задач.
+- a JPEG library with immutable originals and thumbnail previews;
+- versioned recipes with operation ordering and enable/disable controls;
+- 23 effects, including real JPEG DCT/Q-table/entropy damage;
+- non-destructive preview and full-resolution export;
+- a Russian-language desktop-first interface;
+- Docker Compose without Redis, Celery, or external queues;
+- a SQLite queue that recovers interrupted jobs.
 
-## Архитектура
+## Architecture
 
 ```mermaid
 flowchart LR
@@ -90,19 +94,19 @@ flowchart LR
     Worker --> Codec["JPEG codec pipeline"]
 ```
 
-Сервисы `api`, `worker` и `web` запускаются локально через Docker Compose.
-Обработка, очередь и хранение остаются на машине пользователя.
+The `api`, `worker`, and `web` services run locally through Docker Compose.
+Processing, queue state, and stored files remain on the user's machine.
 
-## Требования
+## Requirements
 
-- для обычного запуска: Docker с Docker Compose;
-- для локальной разработки: Python 3.12+ и Node.js 22+.
+- standard deployment: Docker with Docker Compose;
+- local development: Python 3.12+ and Node.js 22+.
 
-## Docker на Linux
+## Docker on Linux
 
-Рекомендуемый вариант для сервера или виртуальной машины.
+This is the recommended setup for a server or virtual machine.
 
-Нужны Docker Engine и плагин Docker Compose. Для Ubuntu/Debian пример установки:
+You need Docker Engine and the Docker Compose plugin. For Ubuntu/Debian:
 
 ```bash
 sudo apt update
@@ -114,16 +118,19 @@ docker version
 docker compose version
 ```
 
-Для других дистрибутивов установите Docker Engine и Compose plugin штатным пакетным менеджером и проверьте обе команды выше.
+On other distributions, install Docker Engine and the Compose plugin through
+your package manager, then verify both commands above.
 
-Если `apt update` завершается ошибкой `file:/cdrom ... Release file`, на сервере остался неактивный CD-ROM source. В `/etc/apt/sources.list` закомментируйте строку `file:///cdrom`:
+If `apt update` fails with `file:/cdrom ... Release file`, an inactive CD-ROM
+source is still configured. Comment out the `file:///cdrom` line in
+`/etc/apt/sources.list`:
 
 ```bash
 sudo sed -i 's|^deb .*file:///cdrom.*$|# CD-ROM repository disabled|' /etc/apt/sources.list
 sudo apt update
 ```
 
-Запуск PhotoRISC:
+Start PhotoRISC:
 
 ```bash
 git clone git@github.com:Serjojotaro/photoRISC.git
@@ -133,7 +140,7 @@ docker compose up -d --build
 curl http://127.0.0.1/api/v1/health
 ```
 
-Если репозиторий уже склонирован, обновление выполняется так:
+To update an existing checkout:
 
 ```bash
 cd photoRISC
@@ -141,49 +148,55 @@ git pull
 docker compose up -d --build
 ```
 
-Данные находятся в `data/` и сохраняются при пересборке и перезапуске контейнеров. Состояние сервисов и логи:
+Application data is stored in `data/` and survives container rebuilds and
+restarts. Service status and logs:
 
 ```bash
 docker compose ps
 docker compose logs --tail=100 api worker web
 ```
 
-По умолчанию PhotoRISC слушает только `127.0.0.1` на Linux-хосте. Для безопасного доступа с другого компьютера используйте SSH-туннель:
+By default, PhotoRISC listens only on `127.0.0.1` when deployed on Linux. Use
+an SSH tunnel for access from another computer:
 
 ```bash
-ssh -L 8080:127.0.0.1:80 пользователь@linux-host
+ssh -L 8080:127.0.0.1:80 user@linux-host
 ```
 
-После подключения откройте `http://127.0.0.1:8080` на своём компьютере. Прямая публикация сервиса в LAN не рекомендуется: в текущей версии нет аутентификации.
+Then open `http://127.0.0.1:8080` on your computer. Publishing the service
+directly to the LAN is not recommended because the current version has no
+authentication.
 
-Если порт 80 уже занят системным Nginx или другим сервисом:
+If port 80 is already used by Nginx or another service:
 
 ```bash
 ss -ltnp | grep ':80 '
 ```
 
-Укажите свободный порт в `.env`, например `PHOTORISC_PORT=8080`, перезапустите Compose и используйте соответствующий SSH-туннель:
+Set a free port in `.env`, for example `PHOTORISC_PORT=8080`, restart Compose,
+and point the tunnel at that port:
 
 ```bash
 docker compose up -d
-ssh -L 18080:127.0.0.1:8080 пользователь@linux-host
+ssh -L 18080:127.0.0.1:8080 user@linux-host
 ```
 
-## Docker на Windows
+## Docker on Windows
 
-После запуска Docker Desktop:
+Start Docker Desktop, then run:
 
 ```bash
 docker compose up -d --build
 ```
 
-Приложение будет доступно по адресу `http://127.0.0.1`. Порт можно изменить через `PHOTORISC_PORT` в `.env`; данные сохраняются в `data/`.
+The application is available at `http://127.0.0.1`. Change the port through
+`PHOTORISC_PORT` in `.env` if needed. Data is stored in `data/`.
 
-## Локальная разработка
+## Local Development
 
 ### Linux
 
-Установите Python 3.12+, Node.js 22+, npm и Git. Затем:
+Install Python 3.12+, Node.js 22+, npm, and Git, then:
 
 ```bash
 python3 -m venv .venv
@@ -193,21 +206,21 @@ python -m pip install -r backend/requirements.lock
 python scripts/generate_build_info.py
 ```
 
-Backend запускается в отдельном терминале:
+Run the backend in a separate terminal:
 
 ```bash
 cd backend
 ../.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Worker — во втором терминале:
+Run the worker in a second terminal:
 
 ```bash
 cd backend
 ../.venv/bin/python -m app.worker
 ```
 
-Frontend — в третьем:
+Run the frontend in a third terminal:
 
 ```bash
 cd frontend
@@ -227,7 +240,7 @@ Set-Location backend
 ..\.venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-В отдельном терминале:
+Worker in a separate terminal:
 
 ```powershell
 Set-Location backend
@@ -242,9 +255,9 @@ npm ci
 npm run dev
 ```
 
-Vite откроет интерфейс на `http://127.0.0.1:5173` и проксирует `/api` на backend.
+Vite serves the UI on `http://127.0.0.1:5173` and proxies `/api` to the backend.
 
-## Проверки
+## Tests
 
 ### Linux
 
@@ -269,44 +282,47 @@ npm test
 npm run build
 ```
 
-OpenAPI-схема доступна по адресу `http://127.0.0.1:8000/api/openapi.json` при локальном запуске и `http://127.0.0.1/api/openapi.json` через Docker. Пользовательский контракт описан в `../docs/API.md`.
+The OpenAPI schema is available at `http://127.0.0.1:8000/api/openapi.json`
+during local development and at `http://127.0.0.1/api/openapi.json` through
+Docker. The API contract is documented in `../docs/API.md`.
 
-## Документация
+## Documentation
 
-Проектная документация хранится рядом с Git-репозиторием, в каталоге `../docs`.
+Project documentation lives next to the Git repository in `../docs`.
 
-| Документ | Содержание |
+| Document | Contents |
 |---|---|
-| `../docs/ARCHITECTURE.md` | компоненты, потоки данных и границы сервисов |
-| `../docs/API.md` | пользовательский контракт `/api/v1` |
-| `../docs/JPEG_CODEC_DAMAGE.md` | алгоритмы и ограничения codec-damage |
-| `../docs/GLITCH_EFFECTS.md` | каталог эффектов и параметров |
-| `../docs/VERSIONING.md` | SemVer и формат build metadata |
-| `../docs/DEVELOPMENT_ROADMAP.md` | этапы развития проекта |
+| `../docs/ARCHITECTURE.md` | components, data flow, and service boundaries |
+| `../docs/API.md` | `/api/v1` API contract |
+| `../docs/JPEG_CODEC_DAMAGE.md` | codec-damage algorithms and limitations |
+| `../docs/GLITCH_EFFECTS.md` | effect catalog and parameters |
+| `../docs/VERSIONING.md` | SemVer and build metadata format |
+| `../docs/DEVELOPMENT_ROADMAP.md` | project roadmap |
 
-## Конфигурация
+## Configuration
 
-| Переменная | Значение по умолчанию | Назначение |
+| Variable | Default | Purpose |
 |---|---:|---|
-| `PHOTORISC_PORT` | `80` | локальный HTTP-порт |
-| `DATA_DIR` | `/app/data` | каталог данных backend |
-| `DATABASE_PATH` | `/app/data/photoRISC.sqlite3` | путь к SQLite |
-| `MAX_UPLOAD_BYTES` | `52428800` | лимит входного файла, 50 МиБ |
-| `MAX_IMAGE_PIXELS` | `50000000` | лимит изображения, 50 Мп |
-| `PREVIEW_MAX_SIZE` | `1200` | длинная сторона preview, px |
-| `PREVIEW_QUALITY` | `88` | качество JPEG для preview |
-| `BUILD_SHA` | build-time | пять символов Git-хэша |
-| `BUILD_TIMESTAMP` | build-time | UTC timestamp сборки |
+| `PHOTORISC_PORT` | `80` | local HTTP port |
+| `DATA_DIR` | `/app/data` | backend data directory |
+| `DATABASE_PATH` | `/app/data/photoRISC.sqlite3` | SQLite database path |
+| `MAX_UPLOAD_BYTES` | `52428800` | upload limit, 50 MiB |
+| `MAX_IMAGE_PIXELS` | `50000000` | image limit, 50 MP |
+| `PREVIEW_MAX_SIZE` | `1200` | preview long edge in pixels |
+| `PREVIEW_QUALITY` | `88` | JPEG quality for previews |
+| `BUILD_SHA` | build-time | five-character Git SHA |
+| `BUILD_TIMESTAMP` | build-time | UTC build timestamp |
 
-## Ограничения
+## Limitations
 
-- только JPEG на входе;
-- до 50 МБ и 50 мегапикселей;
-- сервис доступен только на `127.0.0.1`;
-- пользовательские данные хранятся в `data/`;
-- аутентификация и доступ из LAN не входят в текущую версию;
-- preview и полный экспорт с codec-эффектами не обязаны быть побитово идентичными;
-- проект рассчитан на одного локального пользователя.
+- JPEG is the only supported input format;
+- uploads are limited to 50 MB and 50 megapixels;
+- the service listens on `127.0.0.1` only;
+- user data is stored in `data/`;
+- authentication and direct LAN access are not included yet;
+- preview and full export with codec effects are not required to be
+  bit-for-bit identical;
+- the app is designed for one local user.
 
 ---
 
@@ -318,6 +334,6 @@ OpenAPI-схема доступна по адресу `http://127.0.0.1:8000/api
 [![Non destructive](https://img.shields.io/badge/originals-never_modified-b8ff59?style=flat-square&labelColor=111816)](#photorisc)
 [![JPEG](https://img.shields.io/badge/input-JPEG-b8ff59?style=flat-square&labelColor=111816)](#photorisc)
 
-<sub>Сделано для экспериментов с цифровыми повреждениями без риска для оригиналов.</sub>
+<sub>Built for digital-damage experiments without risking the originals.</sub>
 
 </div>
