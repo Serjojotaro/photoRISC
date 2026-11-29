@@ -1,17 +1,97 @@
+<div align="center">
+
 # PhotoRISC
 
-Локальный веб-редактор для неразрушающей glitch-обработки фотографий.
+**Local-first glitch lab for reproducible JPEG damage.**
 
-Реализованы:
+Загружайте фотографии, собирайте цепочки цифровых искажений и получайте
+результат полного размера. Оригиналы остаются неизменными.
 
-- библиотека JPEG с неизменяемыми оригиналами;
+[![Version](https://img.shields.io/badge/version-0.3.1-b8ff59?style=for-the-badge&labelColor=111816)](https://github.com/Serjojotaro/photoRISC/tree/v.0.3.0)
+[![Python](https://img.shields.io/badge/Python-3.12-b8ff59?style=for-the-badge&labelColor=111816&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.116-b8ff59?style=for-the-badge&labelColor=111816&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/React-19-b8ff59?style=for-the-badge&labelColor=111816&logo=react&logoColor=white)](https://react.dev/)
+[![Docker](https://img.shields.io/badge/Docker_Compose-ready-b8ff59?style=for-the-badge&labelColor=111816&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Tests](https://img.shields.io/badge/tests-76_%2B_4_passing-b8ff59?style=for-the-badge&labelColor=111816&logo=checkmarx&logoColor=white)](#проверки)
+[![GitHub stars](https://img.shields.io/github/stars/Serjojotaro/photoRISC?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/Serjojotaro/photoRISC/v.0.3.0?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/commits/v.0.3.0)
+
+<sub>JPEG only · Localhost only · No cloud processing · Non-destructive workflow</sub>
+
+[Возможности](#возможности) · [Быстрый старт](#docker-на-linux) · [Разработка](#локальная-разработка) · [Проверки](#проверки) · [Архитектура](#архитектура)
+
+</div>
+
+---
+
+> **PhotoRISC** — локальный веб-редактор для glitch-обработки изображений.
+> Пользовательские файлы не отправляются во внешние сервисы, а каждый оригинал
+> хранится отдельно и никогда не перезаписывается.
+
+## Возможности
+
+<table>
+<tr>
+<td width="33%" valign="top">
+<h3>Real JPEG damage</h3>
+Шесть эффектов изменяют реальный JPEG bitstream: DCT, DQT, Cb/Cr,
+entropy scan и Huffman/restart-маркеры.
+</td>
+<td width="33%" valign="top">
+<h3>Recipe workflow</h3>
+Параметры, seed, порядок и включение операций сохраняются в версионируемых
+рецептах с undo/redo в текущей сессии.
+</td>
+<td width="33%" valign="top">
+<h3>Full-size export</h3>
+Быстрый preview строится на уменьшенной копии, а экспорт выполняется
+в полном разрешении в JPEG или PNG.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<h3>23 effects</h3>
+Цветовые сдвиги, pixel sorting, displacement, VHS/CRT, interlacing,
+quantization, datamosh-имитация и codec-damage.
+</td>
+<td width="33%" valign="top">
+<h3>Adaptive editor</h3>
+Рабочая область перестраивается из трёх колонок в две и одну
+при изменении размера окна браузера.
+</td>
+<td width="33%" valign="top">
+<h3>Traceable builds</h3>
+Версия, пять символов Git-хэша и UTC timestamp всегда видны
+в нижней части интерфейса.
+</td>
+</tr>
+</table>
+
+### Что уже работает
+
+- библиотека JPEG с неизменяемыми оригиналами и thumbnail preview;
 - рецепты с версиями, включением и порядком операций;
-- 23 эффекта, включая реальные JPEG DCT/Q-table/entropy-повреждения, pixel sorting, color quantization, VHS/CRT и фото-имитацию datamosh;
-- быстрый preview на уменьшенной копии;
-- undo/redo в текущей сессии;
-- экспорт полного размера в JPEG и PNG;
+- 23 эффекта, включая реальные JPEG DCT/Q-table/entropy-повреждения;
+- неразрушающий preview и экспорт полного размера;
 - русскоязычный desktop-first интерфейс;
-- версия сборки и её Git-хэш в footer.
+- Docker Compose без Redis, Celery и внешних очередей;
+- SQLite-очередь с восстановлением прерванных задач.
+
+## Архитектура
+
+```mermaid
+flowchart LR
+    Browser["React UI"] --> Nginx["Nginx"]
+    Nginx --> API["FastAPI"]
+    API --> DB[("SQLite")]
+    API --> Files["Local data/"]
+    Worker["Render worker"] --> DB
+    Worker --> Files
+    Worker --> Codec["JPEG codec pipeline"]
+```
+
+Сервисы `api`, `worker` и `web` запускаются локально через Docker Compose.
+Обработка, очередь и хранение остаются на машине пользователя.
 
 ## Требования
 
@@ -191,15 +271,32 @@ npm run build
 
 OpenAPI-схема доступна по адресу `http://127.0.0.1:8000/api/openapi.json` при локальном запуске и `http://127.0.0.1/api/openapi.json` через Docker. Пользовательский контракт описан в `../docs/API.md`.
 
+## Документация
+
+Проектная документация хранится рядом с Git-репозиторием, в каталоге `../docs`.
+
+| Документ | Содержание |
+|---|---|
+| `../docs/ARCHITECTURE.md` | компоненты, потоки данных и границы сервисов |
+| `../docs/API.md` | пользовательский контракт `/api/v1` |
+| `../docs/JPEG_CODEC_DAMAGE.md` | алгоритмы и ограничения codec-damage |
+| `../docs/GLITCH_EFFECTS.md` | каталог эффектов и параметров |
+| `../docs/VERSIONING.md` | SemVer и формат build metadata |
+| `../docs/DEVELOPMENT_ROADMAP.md` | этапы развития проекта |
+
 ## Конфигурация
 
-- `PHOTORISC_PORT` — локальный HTTP-порт, по умолчанию 80;
-- `DATA_DIR` — каталог данных backend;
-- `DATABASE_PATH` — путь к SQLite;
-- `MAX_UPLOAD_BYTES` — лимит файла, по умолчанию 50 МиБ;
-- `MAX_IMAGE_PIXELS` — лимит изображения, по умолчанию 50 000 000;
-- `PREVIEW_MAX_SIZE` — длинная сторона preview, по умолчанию 1200 px;
-- `BUILD_SHA` и `BUILD_TIMESTAMP` — build metadata при внешнем запуске.
+| Переменная | Значение по умолчанию | Назначение |
+|---|---:|---|
+| `PHOTORISC_PORT` | `80` | локальный HTTP-порт |
+| `DATA_DIR` | `/app/data` | каталог данных backend |
+| `DATABASE_PATH` | `/app/data/photoRISC.sqlite3` | путь к SQLite |
+| `MAX_UPLOAD_BYTES` | `52428800` | лимит входного файла, 50 МиБ |
+| `MAX_IMAGE_PIXELS` | `50000000` | лимит изображения, 50 Мп |
+| `PREVIEW_MAX_SIZE` | `1200` | длинная сторона preview, px |
+| `PREVIEW_QUALITY` | `88` | качество JPEG для preview |
+| `BUILD_SHA` | build-time | пять символов Git-хэша |
+| `BUILD_TIMESTAMP` | build-time | UTC timestamp сборки |
 
 ## Ограничения
 
@@ -207,4 +304,20 @@ OpenAPI-схема доступна по адресу `http://127.0.0.1:8000/api
 - до 50 МБ и 50 мегапикселей;
 - сервис доступен только на `127.0.0.1`;
 - пользовательские данные хранятся в `data/`;
-- версия `0.3.1` — пакет реальных codec-damage эффектов JPEG и адаптивная раскладка редактора при изменении размера окна браузера; сборки различаются Git-хэшем и timestamp.
+- аутентификация и доступ из LAN не входят в текущую версию;
+- preview и полный экспорт с codec-эффектами не обязаны быть побитово идентичными;
+- проект рассчитан на одного локального пользователя.
+
+---
+
+<div align="center">
+
+**PhotoRISC 0.3.1**
+
+[![Local first](https://img.shields.io/badge/local--first-no_cloud-b8ff59?style=flat-square&labelColor=111816)](#photorisc)
+[![Non destructive](https://img.shields.io/badge/originals-never_modified-b8ff59?style=flat-square&labelColor=111816)](#photorisc)
+[![JPEG](https://img.shields.io/badge/input-JPEG-b8ff59?style=flat-square&labelColor=111816)](#photorisc)
+
+<sub>Сделано для экспериментов с цифровыми повреждениями без риска для оригиналов.</sub>
+
+</div>
