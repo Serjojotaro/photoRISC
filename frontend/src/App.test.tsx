@@ -5,10 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
 const version = {
-  version: "0.3.1",
+  version: "0.4.0",
   build_sha: "abc12",
   build_timestamp: "2026-11-22T18:30:00Z",
-  display: "0.3.1 abc12 2026-11-22T18:30:00Z",
+  display: "0.4.0 abc12 2026-11-22T18:30:00Z",
 };
 
 const pendingAsset = {
@@ -62,8 +62,15 @@ describe("App", () => {
     expect(await screen.findByText("forest.jpg")).toBeInTheDocument();
     expect(screen.getByText("Готовим превью")).toBeInTheDocument();
     expect(
-      screen.getByText("0.3.1 abc12 2026-11-22T18:30:00Z"),
+      screen.getByText("0.4.0 abc12 2026-11-22T18:30:00Z"),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "GitHub: PhotoRISC" }),
+    ).toHaveAttribute("href", "https://github.com/Serjojotaro/photoRISC");
+    expect(
+      screen.queryByText("github.com/Serjojotaro/photoRISC"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("Только этот компьютер")).not.toBeInTheDocument();
   });
 
   it("uploads a selected JPEG", async () => {

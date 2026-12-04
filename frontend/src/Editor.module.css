@@ -34,9 +34,9 @@
 
 .saveButton {
   padding: 0 18px;
-  border-color: var(--acid);
-  color: #0a100b;
-  background: var(--acid);
+  border-color: var(--ink);
+  color: var(--black);
+  background: var(--ink);
   font-weight: 700;
 }
 
@@ -51,7 +51,7 @@
 }
 
 .titleBlock p {
-  color: var(--acid);
+  color: var(--muted);
   font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 9px;
   letter-spacing: 0.12em;
@@ -72,9 +72,9 @@
   margin-bottom: 16px;
   padding: 11px 14px;
   justify-content: space-between;
-  border: 1px solid rgba(255, 138, 116, 0.45);
-  color: #ffc0b3;
-  background: rgba(255, 92, 61, 0.08);
+  border: 1px dashed var(--ink);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.045);
   font-size: 13px;
 }
 
@@ -93,8 +93,8 @@
     clamp(220px, 18vw, 250px)
     minmax(0, 1fr)
     clamp(300px, 26vw, 360px);
-  border: 1px solid var(--line);
-  background: rgba(8, 12, 11, 0.72);
+  border: 1px solid var(--line-strong);
+  background: var(--black);
 }
 
 .effectsPanel,
@@ -109,11 +109,11 @@
 
 .effectsPanel {
   padding: 20px;
-  border-right: 1px solid var(--line);
+  border-right: 1px solid var(--line-strong);
 }
 
 .operationsPanel {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--line-strong);
 }
 
 .previewPanel {
@@ -191,20 +191,21 @@
   align-items: flex-start;
   gap: 4px;
   border: 0;
-  border-bottom: 1px solid rgba(42, 54, 50, 0.7);
-  color: #edf4ef;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
   background: transparent;
   text-align: left;
 }
 
 .effectButton::after {
   float: right;
-  color: var(--acid);
+  color: var(--ink);
   content: "+";
 }
 
 .effectButton:hover span {
-  color: var(--acid);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .effectButton span {
@@ -222,7 +223,7 @@
 
 .codecBadge {
   margin-top: 2px;
-  color: #ffb26b;
+  color: var(--dim);
   font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 8px;
   font-style: normal;
@@ -255,13 +256,13 @@
   flex: 1;
   place-items: center;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background:
-    linear-gradient(45deg, #0d1311 25%, transparent 25%),
-    linear-gradient(-45deg, #0d1311 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, #0d1311 75%),
-    linear-gradient(-45deg, transparent 75%, #0d1311 75%),
-    #080c0b;
+    linear-gradient(45deg, #151515 25%, transparent 25%),
+    linear-gradient(-45deg, #151515 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #151515 75%),
+    linear-gradient(-45deg, transparent 75%, #151515 75%),
+    var(--black);
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   background-size: 16px 16px;
 }
@@ -282,7 +283,7 @@
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(184, 255, 89, 0.08),
+    rgba(255, 255, 255, 0.09),
     transparent
   );
   animation: scan 1.1s linear infinite;
@@ -302,10 +303,10 @@
   width: 100%;
   min-height: 38px;
   padding: 0 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   outline: 0;
-  color: #edf4ef;
-  background: #0b1110;
+  color: var(--ink);
+  background: var(--black);
   font: inherit;
   font-size: 12px;
 }
@@ -342,13 +343,13 @@
 }
 
 .operationSelected {
-  background: rgba(184, 255, 89, 0.06);
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .dragHandle {
   padding: 0;
   border: 0;
-  color: #617069;
+  color: var(--dim);
   background: transparent;
   cursor: grab;
 }
@@ -358,9 +359,9 @@
   width: 25px;
   height: 13px;
   flex: 0 0 25px;
-  border: 1px solid #48554f;
-  border-radius: 10px;
-  background: #0a0f0d;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--black);
 }
 
 .toggle::after {
@@ -369,8 +370,7 @@
   left: 2px;
   width: 7px;
   height: 7px;
-  border-radius: 50%;
-  background: #69746f;
+  background: var(--dim);
   content: "";
   transition:
     left 120ms ease,
@@ -383,7 +383,7 @@
 
 .toggleOn::after {
   left: 14px;
-  background: var(--acid);
+  background: var(--ink);
 }
 
 .operationName {
@@ -397,7 +397,7 @@
 
 .operationName strong {
   overflow: hidden;
-  color: #e6eee9;
+  color: var(--ink);
   font-size: 11px;
   font-weight: 500;
   text-overflow: ellipsis;
@@ -455,9 +455,9 @@
 .paramsHeading .codecWarning {
   margin-top: 8px;
   padding: 7px 8px;
-  border-left: 2px solid #ffb26b;
-  color: #e0b88e;
-  background: rgba(255, 178, 107, 0.06);
+  border-left: 2px solid var(--ink);
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .control {
@@ -468,7 +468,7 @@
 .control > span {
   display: block;
   margin-bottom: 7px;
-  color: #b6c2bc;
+  color: var(--muted);
   font-size: 10px;
 }
 
@@ -479,7 +479,7 @@
 }
 
 .controlHeading output {
-  color: var(--acid);
+  color: var(--ink);
   font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 9px;
 }
@@ -489,7 +489,7 @@
   width: 100%;
   height: 3px;
   margin: 4px 0;
-  accent-color: var(--acid);
+  accent-color: var(--ink);
 }
 
 .checkboxControl {
@@ -503,7 +503,7 @@
 }
 
 .checkboxControl input {
-  accent-color: var(--acid);
+  accent-color: var(--ink);
 }
 
 .seedRow {
@@ -518,7 +518,7 @@
 
 .seedRow code {
   overflow: hidden;
-  color: var(--acid-soft);
+  color: var(--ink);
   font-size: 9px;
   text-overflow: ellipsis;
 }
@@ -560,8 +560,8 @@
 }
 
 .segmented .segmentActive {
-  color: #0a100b;
-  background: var(--acid);
+  color: var(--black);
+  background: var(--ink);
 }
 
 .quality {
@@ -573,7 +573,7 @@
 }
 
 .quality output {
-  color: var(--acid);
+  color: var(--ink);
   font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
 }
 
@@ -587,9 +587,9 @@
   width: 100%;
   margin-top: 9px;
   padding: 11px;
-  border: 1px solid var(--acid);
-  color: #0a100b;
-  background: var(--acid);
+  border: 1px solid var(--ink);
+  color: var(--black);
+  background: var(--ink);
   font-size: 11px;
   font-weight: 700;
   text-align: center;
@@ -597,7 +597,7 @@
 }
 
 .downloadLink {
-  color: var(--acid);
+  color: var(--ink);
   background: transparent;
 }
 
