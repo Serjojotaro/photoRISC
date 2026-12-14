@@ -170,17 +170,50 @@
 }
 
 .effectGroup {
-  margin: 20px 0;
+  margin: 0;
+  padding: 18px 0 8px;
+  border-top: 1px solid var(--line-strong);
 }
 
-.effectGroup h3 {
-  margin: 0 0 8px;
+.effectGroup:first-of-type {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.effectGroupCollapsed {
+  padding-bottom: 14px;
+}
+
+.effectGroupToggle {
+  display: flex;
+  width: 100%;
+  padding: 0 0 10px;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 9px;
   font-weight: 400;
   letter-spacing: 0.08em;
+  background: transparent;
+  text-align: left;
   text-transform: uppercase;
+}
+
+.effectGroupToggle:hover {
+  color: var(--ink);
+}
+
+.effectGroupIndicator {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.effectGroupItems {
+  padding-top: 4px;
 }
 
 .effectButton {

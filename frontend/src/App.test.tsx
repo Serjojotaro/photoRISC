@@ -60,6 +60,7 @@ describe("App", () => {
     render(<App />);
 
     expect(await screen.findByText("forest.jpg")).toBeInTheDocument();
+    expect(screen.getByText("Файлов: 1")).toBeInTheDocument();
     expect(screen.getByText("Готовим превью")).toBeInTheDocument();
     expect(
       screen.getByText("0.4.0 abc12 2026-11-22T18:30:00Z"),
@@ -217,6 +218,14 @@ describe("App", () => {
     await userEvent.click(
       await screen.findByRole("button", { name: "Открыть редактор" }),
     );
+    const groupToggle = await screen.findByRole("button", {
+      name: "Цифровые следы",
+    });
+    expect(groupToggle).toHaveAttribute("aria-expanded", "true");
+    await userEvent.click(groupToggle);
+    expect(groupToggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("button", { name: /Шум/ })).not.toBeInTheDocument();
+    await userEvent.click(groupToggle);
     await userEvent.click(await screen.findByRole("button", { name: /Шум/ }));
     expect(screen.getByText("Сила шума")).toBeInTheDocument();
 

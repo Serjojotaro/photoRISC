@@ -229,10 +229,6 @@ export default function App() {
               перезаписывается.
             </p>
           </div>
-          <div className={styles.counter}>
-            <strong>{total}</strong>
-            <span>изображений</span>
-          </div>
         </section>
 
         {error && (
@@ -288,7 +284,10 @@ export default function App() {
 
         <section aria-labelledby="library-heading">
           <div className={styles.sectionHeading}>
-            <h2 id="library-heading">Загруженные изображения</h2>
+            <div className={styles.sectionTitle}>
+              <h2 id="library-heading">Загруженные изображения</h2>
+              <span className={styles.sectionCount}>Файлов: {total}</span>
+            </div>
             <span>Оригиналы защищены от перезаписи</span>
           </div>
 
