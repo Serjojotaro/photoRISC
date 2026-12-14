@@ -5,7 +5,10 @@ import type {
   EffectDefinition,
   ExportJob,
   Operation,
+  RecipeBulkDeleteResponse,
   RecipeDocument,
+  RecipeExportBundle,
+  RecipeImportResponse,
   RenderJob,
 } from "./types";
 
@@ -69,26 +72,26 @@ export async function getEffects(): Promise<EffectDefinition[]> {
   return response.items;
 }
 
-export async function getRecipes(assetId: string): Promise<RecipeDocument[]> {
-  const response = await request<{ items: RecipeDocument[] }>(
-    `/assets/${encodeURIComponent(assetId)}/recipes`,
-  );
+export async function getRecipes(): Promise<RecipeDocument[]> {
+  const response = await request<{ items: RecipeDocument[] }>("/recipes");
   return response.items;
 }
 
 export function createRecipe(
-  assetId: string,
+  originAssetId: string,
   name: string,
   operations: Operation[],
 ): Promise<RecipeDocument> {
-  return request<RecipeDocument>(
-    `/assets/${encodeURIComponent(assetId)}/recipes`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ schema_version: 1, name, operations }),
-    },
-  );
+  return request<RecipeDocument>("/recipes", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      schema_version: 1,
+      origin_asset_id: originAssetId,
+      name,
+      operations,
+    }),
+  });
 }
 
 export function updateRecipe(
@@ -109,6 +112,34 @@ export function updateRecipe(
       }),
     },
   );
+}
+
+export function exportRecipes(
+  recipeIds: string[],
+): Promise<RecipeExportBundle> {
+  return request<RecipeExportBundle>("/recipes/export", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ recipe_ids: recipeIds }),
+  });
+}
+
+export function importRecipes(payload: unknown): Promise<RecipeImportResponse> {
+  return request<RecipeImportResponse>("/recipes/import", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function bulkDeleteRecipes(
+  recipeIds: string[],
+): Promise<RecipeBulkDeleteResponse> {
+  return request<RecipeBulkDeleteResponse>("/recipes/bulk-delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ recipe_ids: recipeIds }),
+  });
 }
 
 export function createPreview(
@@ -134,13 +165,19 @@ export function getRender(renderId: string): Promise<RenderJob> {
 
 export function createExport(
   recipeId: string,
+  assetId: string,
   format: "jpeg" | "png",
   quality: number | null,
 ): Promise<ExportJob> {
   return request<ExportJob>("/exports", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ recipe_id: recipeId, format, quality }),
+    body: JSON.stringify({
+      asset_id: assetId,
+      recipe_id: recipeId,
+      format,
+      quality,
+    }),
   });
 }
 

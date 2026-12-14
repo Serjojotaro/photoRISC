@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, File, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -12,7 +12,13 @@ from app import db
 from app.config import Settings
 from app.effects import list_effects
 from app.errors import APIError
-from app.recipes import create_recipe, recipe_snapshot_for_request, update_recipe
+from app.recipes import (
+    create_recipe,
+    export_recipe_bundle,
+    import_recipe_bundle,
+    recipe_snapshot_for_request,
+    update_recipe,
+)
 from app.schemas import (
     AssetListResponse,
     AssetResponse,
@@ -22,9 +28,13 @@ from app.schemas import (
     ExportResponse,
     HealthResponse,
     JobResponse,
+    RecipeBulkDeleteResponse,
     RecipeCreate,
     RecipeDocument,
+    RecipeExportBundle,
+    RecipeImportResponse,
     RecipeListResponse,
+    RecipeSelectionRequest,
     RecipeUpdate,
     RenderRequest,
     RenderResponse,
@@ -303,7 +313,7 @@ def get_recipes(request: Request, asset_id: str) -> RecipeListResponse:
     return RecipeListResponse(
         items=[
             RecipeDocument.model_validate(recipe)
-            for recipe in db.list_recipes(_settings(request), asset_id)
+            for recipe in db.list_recipes(_settings(request))
         ]
     )
 
@@ -320,11 +330,81 @@ def post_recipe(
 ) -> RecipeDocument:
     recipe = create_recipe(
         _settings(request),
-        asset_id,
+        origin_asset_id=asset_id,
         name=payload.name,
         operations=payload.operations,
     )
     return RecipeDocument.model_validate(recipe)
+
+
+@router.get("/recipes", response_model=RecipeListResponse)
+def get_all_recipes(request: Request) -> RecipeListResponse:
+    return RecipeListResponse(
+        items=[
+            RecipeDocument.model_validate(recipe)
+            for recipe in db.list_recipes(_settings(request))
+        ]
+    )
+
+
+@router.post(
+    "/recipes",
+    response_model=RecipeDocument,
+    status_code=201,
+)
+def post_global_recipe(
+    request: Request,
+    payload: RecipeCreate,
+) -> RecipeDocument:
+    recipe = create_recipe(
+        _settings(request),
+        origin_asset_id=payload.origin_asset_id,
+        name=payload.name,
+        operations=payload.operations,
+    )
+    return RecipeDocument.model_validate(recipe)
+
+
+@router.post("/recipes/export", response_model=RecipeExportBundle)
+def post_export_recipes(
+    request: Request,
+    payload: RecipeSelectionRequest,
+) -> RecipeExportBundle:
+    return export_recipe_bundle(_settings(request), payload.recipe_ids)
+
+
+@router.post(
+    "/recipes/import",
+    response_model=RecipeImportResponse,
+    status_code=201,
+)
+def post_import_recipes(
+    request: Request,
+    payload: dict[str, Any],
+) -> RecipeImportResponse:
+    items = import_recipe_bundle(_settings(request), payload)
+    return RecipeImportResponse(
+        imported=len(items),
+        items=[RecipeDocument.model_validate(item) for item in items],
+    )
+
+
+@router.post(
+    "/recipes/bulk-delete",
+    response_model=RecipeBulkDeleteResponse,
+)
+def post_bulk_delete_recipes(
+    request: Request,
+    payload: RecipeSelectionRequest,
+) -> RecipeBulkDeleteResponse:
+    deleted, missing_ids = db.delete_recipes(
+        _settings(request),
+        payload.recipe_ids,
+    )
+    return RecipeBulkDeleteResponse(
+        deleted=deleted,
+        missing_ids=missing_ids,
+    )
 
 
 @router.get("/recipes/{recipe_id}", response_model=RecipeDocument)
@@ -454,7 +534,15 @@ def create_export(request: Request, payload: ExportRequest) -> ExportResponse:
             title="Рецепт не найден",
             detail="Для экспорта сначала сохраните рецепт.",
         )
-    asset = db.get_asset(settings, recipe["source_asset_id"])
+    target_asset_id = payload.asset_id or recipe.get("origin_asset_id")
+    if not target_asset_id:
+        raise APIError(
+            status_code=422,
+            code="invalid_recipe",
+            title="Не указано изображение",
+            detail="Для экспорта глобального рецепта необходимо передать asset_id.",
+        )
+    asset = db.get_asset(settings, target_asset_id)
     if asset is None:
         raise APIError(
             status_code=404,

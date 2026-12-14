@@ -107,7 +107,7 @@ export default function Editor({ asset, onBack }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getEffects(), getRecipes(asset.id)])
+    Promise.all([getEffects(), getRecipes()])
       .then(([availableEffects, savedRecipes]) => {
         if (cancelled) {
           return;
@@ -134,7 +134,7 @@ export default function Editor({ asset, onBack }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [asset.id]);
+  }, []);
 
   useEffect(() => {
     if (!initialized.current) {
@@ -366,6 +366,7 @@ export default function Editor({ asset, onBack }: Props) {
       }
       let job = await createExport(
         saved.recipe_id,
+        asset.id,
         exportFormat,
         exportFormat === "jpeg" ? exportQuality : null,
       );

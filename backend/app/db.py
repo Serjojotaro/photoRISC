@@ -9,7 +9,7 @@ from pathlib import Path
 
 from app.config import Settings
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class RecipeRevisionConflict(Exception):
@@ -54,6 +54,62 @@ def transaction(connection: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
         raise
     else:
         connection.execute("COMMIT")
+
+
+def _migrate_recipes_to_global(connection: sqlite3.Connection) -> None:
+    columns = {
+        row["name"] for row in connection.execute("PRAGMA table_info(recipes)")
+    }
+    if "asset_id" not in columns:
+        return
+
+    connection.execute(
+        """
+        CREATE TABLE recipes_v3 (
+            id TEXT PRIMARY KEY,
+            origin_asset_id TEXT REFERENCES assets(id) ON DELETE SET NULL,
+            name TEXT NOT NULL,
+            schema_version INTEGER NOT NULL,
+            revision INTEGER NOT NULL,
+            document_json TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+    rows = connection.execute(
+        """
+        SELECT id, asset_id, name, schema_version, revision,
+               document_json, created_at, updated_at
+        FROM recipes
+        """
+    ).fetchall()
+    for row in rows:
+        document = json.loads(row["document_json"])
+        if isinstance(document, dict):
+            origin_asset_id = row["asset_id"] or document.get("origin_asset_id")
+            document.pop("source_asset_id", None)
+            document["origin_asset_id"] = origin_asset_id
+        connection.execute(
+            """
+            INSERT INTO recipes_v3(
+                id, origin_asset_id, name, schema_version, revision,
+                document_json, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                row["id"],
+                row["asset_id"],
+                row["name"],
+                row["schema_version"],
+                row["revision"],
+                json.dumps(document, ensure_ascii=False, separators=(",", ":")),
+                row["created_at"],
+                row["updated_at"],
+            ),
+        )
+    connection.execute("DROP TABLE recipes")
+    connection.execute("ALTER TABLE recipes_v3 RENAME TO recipes")
 
 
 def init_db(settings: Settings) -> None:
@@ -103,7 +159,7 @@ def init_db(settings: Settings) -> None:
 
             CREATE TABLE IF NOT EXISTS recipes (
                 id TEXT PRIMARY KEY,
-                asset_id TEXT NOT NULL REFERENCES assets(id) ON DELETE CASCADE,
+                origin_asset_id TEXT REFERENCES assets(id) ON DELETE SET NULL,
                 name TEXT NOT NULL,
                 schema_version INTEGER NOT NULL,
                 revision INTEGER NOT NULL,
@@ -116,8 +172,6 @@ def init_db(settings: Settings) -> None:
                 ON jobs(status, created_at);
             CREATE INDEX IF NOT EXISTS idx_jobs_asset_id
                 ON jobs(asset_id);
-            CREATE INDEX IF NOT EXISTS idx_recipes_asset_updated
-                ON recipes(asset_id, updated_at DESC);
             """
         )
         with transaction(connection):
@@ -129,33 +183,38 @@ def init_db(settings: Settings) -> None:
                     "INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)",
                     (SCHEMA_VERSION, utc_now()),
                 )
-            elif int(existing["version"]) == 1:
-                connection.execute(
-                    "ALTER TABLE jobs ADD COLUMN recipe_id TEXT"
-                )
-                connection.execute(
-                    "ALTER TABLE jobs ADD COLUMN recipe_revision INTEGER"
-                )
-                connection.execute(
-                    "ALTER TABLE jobs ADD COLUMN recipe_snapshot TEXT"
-                )
-                connection.execute(
-                    "ALTER TABLE jobs ADD COLUMN output_path TEXT"
-                )
-                connection.execute(
-                    "ALTER TABLE jobs ADD COLUMN output_format TEXT"
-                )
-                connection.execute(
-                    "ALTER TABLE jobs ADD COLUMN output_quality INTEGER"
-                )
+            elif int(existing["version"]) != SCHEMA_VERSION:
+                current_version = int(existing["version"])
+                if current_version not in {1, 2}:
+                    raise RuntimeError(
+                        f"Unsupported database schema version: {current_version}"
+                    )
+                if current_version == 1:
+                    connection.execute("ALTER TABLE jobs ADD COLUMN recipe_id TEXT")
+                    connection.execute(
+                        "ALTER TABLE jobs ADD COLUMN recipe_revision INTEGER"
+                    )
+                    connection.execute(
+                        "ALTER TABLE jobs ADD COLUMN recipe_snapshot TEXT"
+                    )
+                    connection.execute("ALTER TABLE jobs ADD COLUMN output_path TEXT")
+                    connection.execute("ALTER TABLE jobs ADD COLUMN output_format TEXT")
+                    connection.execute(
+                        "ALTER TABLE jobs ADD COLUMN output_quality INTEGER"
+                    )
+                _migrate_recipes_to_global(connection)
                 connection.execute(
                     "INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)",
                     (SCHEMA_VERSION, utc_now()),
                 )
-            elif int(existing["version"]) != SCHEMA_VERSION:
-                raise RuntimeError(
-                    f"Unsupported database schema version: {existing['version']}"
-                )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_recipes_updated "
+            "ON recipes(updated_at DESC)"
+        )
+        connection.execute(
+            "CREATE INDEX IF NOT EXISTS idx_recipes_origin_asset "
+            "ON recipes(origin_asset_id, updated_at DESC)"
+        )
 
 
 def insert_asset_with_thumbnail_job(
@@ -249,52 +308,105 @@ def delete_asset(settings: Settings, asset_id: str) -> dict | None:
 
 
 def create_recipe(settings: Settings, document: dict) -> dict:
+    return create_recipes(settings, [document])[0]
+
+
+def create_recipes(settings: Settings, documents: list[dict]) -> list[dict]:
+    if not documents:
+        return []
     now = utc_now()
+    created: list[dict] = []
     with open_db(settings) as connection, transaction(connection):
-        connection.execute(
-            """
-            INSERT INTO recipes(
-                id, asset_id, name, schema_version, revision,
-                document_json, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                document["recipe_id"],
-                document["source_asset_id"],
-                document["name"],
-                document["schema_version"],
-                document["revision"],
-                json.dumps(document, ensure_ascii=False, separators=(",", ":")),
-                now,
-                now,
-            ),
-        )
-    recipe = get_recipe(settings, document["recipe_id"])
-    if recipe is None:
-        raise RuntimeError("Recipe was not persisted")
-    return recipe
+        for document in documents:
+            connection.execute(
+                """
+                INSERT INTO recipes(
+                    id, origin_asset_id, name, schema_version, revision,
+                    document_json, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    document["recipe_id"],
+                    document.get("origin_asset_id"),
+                    document["name"],
+                    document["schema_version"],
+                    document["revision"],
+                    json.dumps(
+                        document,
+                        ensure_ascii=False,
+                        separators=(",", ":"),
+                    ),
+                    now,
+                    now,
+                ),
+            )
+            response = dict(document)
+            response["origin_asset_id"] = document.get("origin_asset_id")
+            response["source_asset_id"] = document.get("origin_asset_id")
+            response["created_at"] = now
+            response["updated_at"] = now
+            created.append(response)
+    return created
 
 
-def list_recipes(settings: Settings, asset_id: str) -> list[dict]:
+def _recipe_from_row(row: sqlite3.Row) -> dict:
+    document = json.loads(row["document_json"])
+    origin_asset_id = row["origin_asset_id"]
+    document["origin_asset_id"] = origin_asset_id
+    document["source_asset_id"] = origin_asset_id
+    document["created_at"] = row["created_at"]
+    document["updated_at"] = row["updated_at"]
+    return document
+
+
+def list_recipes(settings: Settings) -> list[dict]:
     with open_db(settings) as connection:
         rows = connection.execute(
             """
-            SELECT document_json FROM recipes
-            WHERE asset_id = ?
+            SELECT id, origin_asset_id, name, schema_version, revision,
+                   document_json, created_at, updated_at
+            FROM recipes
             ORDER BY updated_at DESC, id DESC
-            """,
-            (asset_id,),
+            """
         ).fetchall()
-    return [json.loads(row["document_json"]) for row in rows]
+    return [_recipe_from_row(row) for row in rows]
 
 
 def get_recipe(settings: Settings, recipe_id: str) -> dict | None:
     with open_db(settings) as connection:
         row = connection.execute(
-            "SELECT document_json FROM recipes WHERE id = ?",
+            """
+            SELECT id, origin_asset_id, name, schema_version, revision,
+                   document_json, created_at, updated_at
+            FROM recipes WHERE id = ?
+            """,
             (recipe_id,),
         ).fetchone()
-    return json.loads(row["document_json"]) if row else None
+    return _recipe_from_row(row) if row else None
+
+
+def get_recipes_by_ids(
+    settings: Settings,
+    recipe_ids: list[str],
+) -> tuple[list[dict], list[str]]:
+    unique_ids = list(dict.fromkeys(recipe_ids))
+    if not unique_ids:
+        return [], []
+    placeholders = ",".join("?" for _ in unique_ids)
+    with open_db(settings) as connection:
+        rows = connection.execute(
+            f"""
+            SELECT id, origin_asset_id, name, schema_version, revision,
+                   document_json, created_at, updated_at
+            FROM recipes
+            WHERE id IN ({placeholders})
+            """,
+            unique_ids,
+        ).fetchall()
+    by_id = {row["id"]: _recipe_from_row(row) for row in rows}
+    found = [by_id[recipe_id] for recipe_id in unique_ids if recipe_id in by_id]
+    missing = [recipe_id for recipe_id in unique_ids if recipe_id not in by_id]
+    return found, missing
 
 
 def update_recipe(
@@ -305,7 +417,8 @@ def update_recipe(
 ) -> dict | None:
     with open_db(settings) as connection, transaction(connection):
         row = connection.execute(
-            "SELECT revision, document_json FROM recipes WHERE id = ?",
+            """SELECT revision, origin_asset_id
+               FROM recipes WHERE id = ?""",
             (recipe_id,),
         ).fetchone()
         if row is None:
@@ -313,8 +426,14 @@ def update_recipe(
         current_revision = int(row["revision"])
         if current_revision != expected_revision:
             raise RecipeRevisionConflict
-        updated = dict(document)
-        updated["revision"] = current_revision + 1
+        updated = {
+            "schema_version": document["schema_version"],
+            "recipe_id": recipe_id,
+            "origin_asset_id": row["origin_asset_id"],
+            "name": document["name"],
+            "revision": current_revision + 1,
+            "operations": document["operations"],
+        }
         connection.execute(
             """
             UPDATE recipes
@@ -331,7 +450,7 @@ def update_recipe(
                 recipe_id,
             ),
         )
-    return updated
+    return get_recipe(settings, recipe_id)
 
 
 def delete_recipe(settings: Settings, recipe_id: str) -> bool:
@@ -341,6 +460,36 @@ def delete_recipe(settings: Settings, recipe_id: str) -> bool:
             (recipe_id,),
         )
     return cursor.rowcount > 0
+
+
+def delete_recipes(
+    settings: Settings,
+    recipe_ids: list[str],
+) -> tuple[int, list[str]]:
+    unique_ids = list(dict.fromkeys(recipe_ids))
+    if not unique_ids:
+        return 0, []
+    placeholders = ",".join("?" for _ in unique_ids)
+    with open_db(settings) as connection, transaction(connection):
+        existing = [
+            row["id"]
+            for row in connection.execute(
+                f"SELECT id FROM recipes WHERE id IN ({placeholders})",
+                unique_ids,
+            ).fetchall()
+        ]
+        existing_set = set(existing)
+        missing = [
+            recipe_id
+            for recipe_id in unique_ids
+            if recipe_id not in existing_set
+        ]
+        if existing:
+            connection.execute(
+                f"DELETE FROM recipes WHERE id IN ({placeholders})",
+                unique_ids,
+            )
+    return len(existing), missing
 
 
 def create_job(

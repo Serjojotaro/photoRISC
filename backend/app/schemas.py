@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -83,6 +83,7 @@ class RecipeCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     schema_version: Literal[1] = 1
+    origin_asset_id: str | None = Field(default=None, min_length=1)
     name: str = Field(min_length=1, max_length=120)
     operations: list[OperationInput] = Field(default_factory=list, max_length=30)
 
@@ -94,14 +95,66 @@ class RecipeUpdate(RecipeCreate):
 class RecipeDocument(BaseModel):
     schema_version: Literal[1]
     recipe_id: str
-    source_asset_id: str
+    origin_asset_id: str | None = None
+    source_asset_id: str | None = None
     name: str
     revision: int
+    created_at: str | None = None
+    updated_at: str | None = None
     operations: list[dict[str, Any]]
 
 
 class RecipeListResponse(BaseModel):
     items: list[RecipeDocument]
+
+
+RecipeId = Annotated[str, Field(min_length=1)]
+
+
+class RecipeSelectionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    recipe_ids: list[RecipeId] = Field(min_length=1, max_length=500)
+
+
+class RecipeExportItem(BaseModel):
+    schema_version: Literal[1]
+    name: str
+    operations: list[dict[str, Any]]
+
+
+class RecipeExportBundle(BaseModel):
+    format: Literal["photorisc.recipes"] = "photorisc.recipes"
+    format_version: Literal[1] = 1
+    exported_at: str
+    recipes: list[RecipeExportItem]
+
+
+class RecipeImportItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    schema_version: Literal[1]
+    name: str = Field(min_length=1, max_length=120)
+    operations: list[OperationInput] = Field(default_factory=list, max_length=30)
+
+
+class RecipeImportBundle(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    format: Literal["photorisc.recipes"]
+    format_version: Literal[1]
+    exported_at: str | None = None
+    recipes: list[RecipeImportItem] = Field(min_length=1, max_length=500)
+
+
+class RecipeImportResponse(BaseModel):
+    imported: int
+    items: list[RecipeDocument]
+
+
+class RecipeBulkDeleteResponse(BaseModel):
+    deleted: int
+    missing_ids: list[str]
 
 
 class RenderRequest(BaseModel):
@@ -127,6 +180,7 @@ class ExportRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     recipe_id: str
+    asset_id: str | None = None
     format: Literal["jpeg", "png"]
     quality: int | None = Field(default=None, ge=1, le=100)
 
