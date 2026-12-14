@@ -19,7 +19,7 @@ unverändert.
 [![Docker](https://img.shields.io/badge/Docker_Compose-ready-b8ff59?style=for-the-badge&labelColor=111816&logo=docker&logoColor=white)](https://www.docker.com/)
 [![Tests](https://img.shields.io/badge/tests-76_%2B_4_passing-b8ff59?style=for-the-badge&labelColor=111816&logo=checkmarx&logoColor=white)](#tests)
 [![GitHub stars](https://img.shields.io/github/stars/Serjojotaro/photoRISC?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/Serjojotaro/photoRISC/v.0.3.0?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/commits/v.0.3.0)
+[![Last commit](https://img.shields.io/github/last-commit/Serjojotaro/photoRISC/main?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/commits/main)
 
 <sub>Nur JPEG · Nur Localhost · Keine Cloud-Verarbeitung · Zerstörungsfreier Workflow</sub>
 
