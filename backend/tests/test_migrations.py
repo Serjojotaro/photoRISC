@@ -6,7 +6,7 @@ from app import db
 from app.config import Settings
 
 
-def test_stage_one_schema_is_migrated_to_stage_two(settings: Settings) -> None:
+def test_stage_one_schema_is_migrated_to_current_version(settings: Settings) -> None:
     settings.data_dir.mkdir(parents=True)
     with sqlite3.connect(settings.database_path) as connection:
         connection.executescript(
@@ -62,8 +62,12 @@ def test_stage_one_schema_is_migrated_to_stage_two(settings: Settings) -> None:
                 "SELECT name FROM sqlite_master WHERE type = 'table'"
             ).fetchall()
         }
+        recipe_columns = {
+            row[1]
+            for row in connection.execute("PRAGMA table_info(recipes)").fetchall()
+        }
 
-    assert version == 2
+    assert version == 3
     assert {
         "recipe_id",
         "recipe_revision",
@@ -73,3 +77,5 @@ def test_stage_one_schema_is_migrated_to_stage_two(settings: Settings) -> None:
         "output_quality",
     }.issubset(columns)
     assert "recipes" in tables
+    assert "origin_asset_id" in recipe_columns
+    assert "asset_id" not in recipe_columns

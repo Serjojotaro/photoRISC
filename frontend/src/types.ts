@@ -76,10 +76,36 @@ export interface Operation {
 export interface RecipeDocument {
   schema_version: 1;
   recipe_id: string;
-  source_asset_id: string;
+  origin_asset_id: string | null;
+  source_asset_id?: string | null;
   name: string;
   revision: number;
+  created_at?: string;
+  updated_at?: string;
   operations: Operation[];
+}
+
+export interface RecipeExportItem {
+  schema_version: 1;
+  name: string;
+  operations: Operation[];
+}
+
+export interface RecipeExportBundle {
+  format: "photorisc.recipes";
+  format_version: 1;
+  exported_at: string;
+  recipes: RecipeExportItem[];
+}
+
+export interface RecipeImportResponse {
+  imported: number;
+  items: RecipeDocument[];
+}
+
+export interface RecipeBulkDeleteResponse {
+  deleted: number;
+  missing_ids: string[];
 }
 
 export interface RenderJob {

@@ -11,14 +11,14 @@
 Загружайте фотографии, собирайте цепочки цифровых искажений и получайте
 результат полного размера. Оригиналы остаются неизменными.
 
-[![Version](https://img.shields.io/badge/version-0.3.1-b8ff59?style=for-the-badge&labelColor=111816)](https://github.com/Serjojotaro/photoRISC/tree/v.0.3.0)
+[![Version](https://img.shields.io/badge/version-0.4.0-b8ff59?style=for-the-badge&labelColor=111816)](https://github.com/Serjojotaro/photoRISC/tree/v.0.4.0)
 [![Python](https://img.shields.io/badge/Python-3.12-b8ff59?style=for-the-badge&labelColor=111816&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.116-b8ff59?style=for-the-badge&labelColor=111816&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![React](https://img.shields.io/badge/React-19-b8ff59?style=for-the-badge&labelColor=111816&logo=react&logoColor=white)](https://react.dev/)
 [![Docker](https://img.shields.io/badge/Docker_Compose-ready-b8ff59?style=for-the-badge&labelColor=111816&logo=docker&logoColor=white)](https://www.docker.com/)
 [![Tests](https://img.shields.io/badge/tests-76_%2B_4_passing-b8ff59?style=for-the-badge&labelColor=111816&logo=checkmarx&logoColor=white)](#tests)
 [![GitHub stars](https://img.shields.io/github/stars/Serjojotaro/photoRISC?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/Serjojotaro/photoRISC/v.0.3.0?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/commits/v.0.3.0)
+[![Last commit](https://img.shields.io/github/last-commit/Serjojotaro/photoRISC/main?style=for-the-badge&labelColor=111816&color=b8ff59&logo=github&logoColor=white)](https://github.com/Serjojotaro/photoRISC/commits/main)
 
 <sub>Только JPEG · Только localhost · Без облачной обработки · Неразрушающий workflow</sub>
 
@@ -328,7 +328,7 @@ OpenAPI-схема доступна по адресу `http://127.0.0.1:8000/api
 
 <div align="center">
 
-**PhotoRISC 0.3.1**
+**PhotoRISC 0.4.0**
 
 [![Локально](https://img.shields.io/badge/локально-без_облака-b8ff59?style=flat-square&labelColor=111816)](#photorisc)
 [![Оригиналы](https://img.shields.io/badge/оригиналы-неизменны-b8ff59?style=flat-square&labelColor=111816)](#photorisc)

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
+import sqlite3
 from dataclasses import replace
 
 from fastapi.testclient import TestClient
@@ -30,10 +32,10 @@ def test_health_and_version(client: TestClient) -> None:
     version = client.get("/api/v1/version")
     assert version.status_code == 200
     assert version.json() == {
-        "version": "0.3.1",
+        "version": "0.4.0",
         "build_sha": "abc12",
         "build_timestamp": "2026-11-22T18:30:00Z",
-        "display": "0.3.1 abc12 2026-11-22T18:30:00Z",
+        "display": "0.4.0 abc12 2026-11-22T18:30:00Z",
     }
 
 
@@ -285,8 +287,19 @@ def test_recipe_crud_and_revision_conflict(
     assert create_response.status_code == 201, create_response.text
     recipe = create_response.json()
     assert recipe["revision"] == 1
+    assert recipe["origin_asset_id"] == asset["id"]
+    assert recipe["source_asset_id"] == asset["id"]
+    assert recipe["created_at"]
     assert recipe["operations"][0]["seed"] is not None
     assert recipe["operations"][1]["seed"] is None
+
+    global_list = client.get("/api/v1/recipes")
+    assert global_list.status_code == 200
+    assert global_list.json()["items"][0]["recipe_id"] == recipe["recipe_id"]
+
+    nested_list = client.get(f"/api/v1/assets/{asset['id']}/recipes")
+    assert nested_list.status_code == 200
+    assert nested_list.json()["items"][0]["recipe_id"] == recipe["recipe_id"]
 
     update_payload = {
         "schema_version": 1,
@@ -308,6 +321,190 @@ def test_recipe_crud_and_revision_conflict(
     )
     assert conflict.status_code == 409
     assert conflict.json()["code"] == "recipe_revision_conflict"
+
+    fetched = client.get(f"/api/v1/recipes/{recipe['recipe_id']}")
+    assert fetched.status_code == 200
+    assert fetched.json()["revision"] == 2
+
+    assert client.delete(f"/api/v1/recipes/{recipe['recipe_id']}").status_code == 204
+    assert client.delete(f"/api/v1/recipes/{recipe['recipe_id']}").status_code == 404
+
+
+def test_global_recipe_exports_to_any_asset(
+    client: TestClient,
+    settings: Settings,
+) -> None:
+    first = upload(client, make_jpeg((400, 300)), "first.jpg").json()
+    second = upload(client, make_jpeg((600, 400)), "second.jpg").json()
+    operations = [
+        {
+            "id": "op-global",
+            "type": "noise",
+            "enabled": True,
+            "params": {"sigma": 10, "monochrome": False},
+            "seed": 123,
+        }
+    ]
+    response = client.post(
+        "/api/v1/recipes",
+        json={"schema_version": 1, "name": "Global", "operations": operations},
+    )
+    assert response.status_code == 201, response.text
+    recipe = response.json()
+    assert recipe["origin_asset_id"] is None
+    assert recipe["source_asset_id"] is None
+
+    missing_asset = client.post(
+        "/api/v1/exports",
+        json={
+            "recipe_id": recipe["recipe_id"],
+            "format": "jpeg",
+            "quality": 85,
+        },
+    )
+    assert missing_asset.status_code == 422
+    assert missing_asset.json()["code"] == "invalid_recipe"
+
+    render = client.post(
+        "/api/v1/renders",
+        json={
+            "asset_id": second["id"],
+            "recipe_id": recipe["recipe_id"],
+            "mode": "full",
+        },
+    )
+    assert render.status_code == 202, render.text
+    render_id = render.json()["render_id"]
+    for _ in range(4):
+        render_status = client.get(f"/api/v1/renders/{render_id}").json()
+        if render_status["status"] == "completed":
+            break
+        assert process_next_job(settings) is True
+    assert render_status["status"] == "completed"
+    render_content = client.get(render_status["content_url"])
+    with Image.open(io.BytesIO(render_content.content)) as image:
+        assert image.size == (600, 400)
+
+    export = client.post(
+        "/api/v1/exports",
+        json={
+            "asset_id": second["id"],
+            "recipe_id": recipe["recipe_id"],
+            "format": "jpeg",
+            "quality": 85,
+        },
+    )
+    assert export.status_code == 202, export.text
+    export_id = export.json()["export_id"]
+    for _ in range(3):
+        if client.get(f"/api/v1/exports/{export_id}").json()["status"] == "completed":
+            break
+        assert process_next_job(settings) is True
+
+    status = client.get(f"/api/v1/exports/{export_id}").json()
+    assert status["status"] == "completed"
+    download = client.get(status["download_url"])
+    with Image.open(io.BytesIO(download.content)) as image:
+        assert image.size == (600, 400)
+    assert first["id"] != second["id"]
+
+
+def test_recipe_survives_origin_asset_deletion(
+    client: TestClient,
+    jpeg_bytes: bytes,
+) -> None:
+    asset = upload(client, jpeg_bytes, "origin.jpg").json()
+    recipe = client.post(
+        f"/api/v1/assets/{asset['id']}/recipes",
+        json={
+            "schema_version": 1,
+            "name": "Survivor",
+            "operations": [],
+        },
+    ).json()
+
+    assert client.delete(f"/api/v1/assets/{asset['id']}").status_code == 204
+    persisted = client.get(f"/api/v1/recipes/{recipe['recipe_id']}")
+    assert persisted.status_code == 200
+    assert persisted.json()["origin_asset_id"] is None
+    assert persisted.json()["source_asset_id"] is None
+
+
+def test_schema_v2_migrates_recipe_to_global(
+    settings: Settings,
+) -> None:
+    settings.database_path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(settings.database_path)
+    connection.executescript(
+        """
+        CREATE TABLE schema_migrations (
+            version INTEGER PRIMARY KEY,
+            applied_at TEXT NOT NULL
+        );
+        INSERT INTO schema_migrations(version, applied_at)
+        VALUES (2, '2026-11-29T00:00:00Z');
+        CREATE TABLE assets (id TEXT PRIMARY KEY);
+        INSERT INTO assets(id) VALUES ('asset-1');
+        CREATE TABLE recipes (
+            id TEXT PRIMARY KEY,
+            asset_id TEXT NOT NULL REFERENCES assets(id) ON DELETE CASCADE,
+            name TEXT NOT NULL,
+            schema_version INTEGER NOT NULL,
+            revision INTEGER NOT NULL,
+            document_json TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        """
+    )
+    document = {
+        "schema_version": 1,
+        "recipe_id": "recipe-1",
+        "source_asset_id": "asset-1",
+        "name": "Legacy",
+        "revision": 1,
+        "operations": [],
+    }
+    connection.execute(
+        """
+        INSERT INTO recipes VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            "recipe-1",
+            "asset-1",
+            "Legacy",
+            1,
+            1,
+            json.dumps(document),
+            "2026-11-29T00:00:00Z",
+            "2026-11-29T00:00:00Z",
+        ),
+    )
+    connection.commit()
+    connection.close()
+
+    db.init_db(settings)
+
+    with db.open_db(settings) as migrated:
+        columns = {
+            row["name"]: row for row in migrated.execute("PRAGMA table_info(recipes)")
+        }
+        assert "origin_asset_id" in columns
+        assert "asset_id" not in columns
+        assert columns["origin_asset_id"]["notnull"] == 0
+        raw_document = json.loads(
+            migrated.execute(
+                "SELECT document_json FROM recipes WHERE id = 'recipe-1'"
+            ).fetchone()["document_json"]
+        )
+        assert raw_document["origin_asset_id"] == "asset-1"
+        assert "source_asset_id" not in raw_document
+        migrated.execute("DELETE FROM assets WHERE id = 'asset-1'")
+
+    recipe = db.get_recipe(settings, "recipe-1")
+    assert recipe is not None
+    assert recipe["origin_asset_id"] is None
+    assert recipe["name"] == "Legacy"
 
 
 def test_inline_preview_render_and_export(

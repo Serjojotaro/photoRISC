@@ -8,10 +8,9 @@
   display: flex;
   width: min(1440px, calc(100% - clamp(24px, 6vw, 96px)));
   margin: 0 auto;
-  padding: 28px 0;
+  padding: 24px 0;
   align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .brand {
@@ -27,15 +26,14 @@
 
 .brandMark {
   display: grid;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   place-items: center;
-  color: #0b120d;
-  background: var(--acid);
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-  font-size: 15px;
-  font-weight: 500;
-  clip-path: polygon(0 0, 100% 0, 100% 76%, 76% 100%, 0 100%);
+  color: var(--black);
+  background: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .brand h1,
@@ -44,37 +42,20 @@
 }
 
 .brand h1 {
-  font-size: 22px;
-  letter-spacing: -0.04em;
+  font-size: 21px;
+  letter-spacing: -0.03em;
 }
 
 .eyebrow,
 .kicker {
-  color: var(--acid);
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  color: var(--muted);
   font-size: 10px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
 }
 
-.localBadge {
-  flex: 0 0 auto;
-  padding: 8px 11px;
-  border: 1px solid var(--line);
-  color: var(--muted);
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-  font-size: 11px;
-}
-
-.localBadge::before {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 8px;
-  border-radius: 50%;
-  background: var(--acid);
-  content: "";
-  box-shadow: 0 0 12px rgba(184, 255, 89, 0.7);
+.eyebrow::before {
+  content: "> ";
 }
 
 .main {
@@ -91,17 +72,19 @@
   gap: 48px;
 }
 
-.intro h2 {
-  max-width: 760px;
-  margin: 10px 0 18px;
-  font-size: clamp(42px, 5vw, 72px);
-  font-weight: 500;
-  letter-spacing: -0.065em;
-  line-height: 0.98;
+.kicker {
+  margin: 0 0 18px;
+  color: var(--ink);
+  font-size: clamp(42px, 6vw, 72px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  text-transform: none;
 }
 
-.kicker {
-  margin: 0;
+.kicker::before {
+  color: var(--dim);
+  content: "$";
 }
 
 .lead {
@@ -112,35 +95,15 @@
   line-height: 1.72;
 }
 
-.counter {
-  display: flex;
-  width: 150px;
-  padding: 20px;
-  flex-direction: column;
-  border-left: 1px solid var(--acid);
-  background: linear-gradient(90deg, rgba(184, 255, 89, 0.07), transparent);
-}
-
-.counter strong {
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-  font-size: 38px;
-  font-weight: 400;
-}
-
-.counter span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
 .error {
   display: flex;
   margin-top: 36px;
   padding: 14px 16px;
   align-items: center;
   justify-content: space-between;
-  border: 1px solid rgba(255, 138, 116, 0.45);
-  color: #ffc0b3;
-  background: rgba(255, 92, 61, 0.08);
+  border: 1px dashed var(--ink);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.045);
 }
 
 .error button {
@@ -150,15 +113,35 @@
   text-decoration: underline;
 }
 
+.notice {
+  display: flex;
+  margin-top: 16px;
+  padding: 14px 16px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  background: var(--panel);
+}
+
+.notice button {
+  border: 0;
+  color: inherit;
+  background: transparent;
+  text-decoration: underline;
+}
+
 .dropZone {
   display: grid;
-  margin: 52px 0 64px;
-  padding: 30px 34px;
+  min-height: 168px;
+  margin: 40px 0 58px;
+  padding: 42px 46px;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 24px;
-  border: 1px dashed #46544e;
-  background: rgba(17, 24, 22, 0.86);
+  gap: 32px;
+  border: 1px dashed var(--line-strong);
+  background: var(--panel);
   transition:
     border-color 160ms ease,
     background 160ms ease,
@@ -166,20 +149,18 @@
 }
 
 .dropZoneActive {
-  border-color: var(--acid);
-  background: rgba(184, 255, 89, 0.07);
-  transform: translateY(-2px);
+  border-color: var(--ink);
+  background: rgba(255, 255, 255, 0.055);
 }
 
 .dropIcon {
   display: grid;
-  width: 62px;
-  height: 62px;
+  width: 76px;
+  height: 76px;
   place-items: center;
   border: 1px solid var(--line);
-  color: var(--acid);
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-  font-size: 34px;
+  color: var(--ink);
+  font-size: 40px;
   font-weight: 300;
 }
 
@@ -189,21 +170,23 @@
 }
 
 .dropZone h3 {
-  font-size: 20px;
-  font-weight: 500;
+  font-size: 24px;
+  font-weight: 600;
 }
 
 .dropZone p {
-  margin-top: 5px;
+  margin-top: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .primaryButton {
-  padding: 13px 20px;
-  border: 1px solid var(--acid);
-  color: #0a100b;
-  background: var(--acid);
+  min-width: 156px;
+  min-height: 48px;
+  padding: 15px 24px;
+  border: 1px solid var(--ink);
+  color: var(--black);
+  background: var(--ink);
   font-weight: 700;
   transition:
     background 140ms ease,
@@ -211,27 +194,42 @@
 }
 
 .primaryButton:hover:not(:disabled) {
-  color: var(--acid);
-  background: transparent;
+  color: var(--ink);
+  background: var(--black);
 }
 
 .sectionHeading {
   display: flex;
   margin-bottom: 24px;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--line-strong);
 }
 
-.sectionHeading h2 {
-  margin: 0 0 16px;
+.sectionTitle {
+  display: flex;
+  margin-bottom: 16px;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.sectionTitle h2 {
+  margin: 0;
   font-size: 18px;
   font-weight: 600;
 }
 
-.sectionHeading span {
+.sectionTitle .sectionCount {
+  padding-left: 14px;
+  border-left: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+
+.sectionHeading > span {
   color: var(--muted);
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -247,18 +245,19 @@
   display: block;
   margin: 24px auto 0;
   padding: 12px 22px;
-  border: 1px solid var(--line);
-  color: var(--acid-soft);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
   background: var(--panel);
 }
 
 .loadMore:hover:not(:disabled) {
-  border-color: var(--acid);
+  color: var(--black);
+  background: var(--ink);
 }
 
 .card {
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   background: var(--panel);
 }
 
@@ -266,7 +265,8 @@
   display: block;
   height: 220px;
   overflow: hidden;
-  background: #0b1110;
+  border-bottom: 1px solid var(--line);
+  background: var(--black);
 }
 
 .preview img {
@@ -289,7 +289,6 @@
   justify-content: center;
   gap: 10px;
   color: var(--muted);
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 11px;
 }
 
@@ -301,7 +300,7 @@
   width: 13px;
   height: 13px;
   border: 1px solid var(--line);
-  border-top-color: var(--acid);
+  border-top-color: var(--ink);
   border-radius: 50%;
   animation: spin 800ms linear infinite;
 }
@@ -329,7 +328,6 @@
 .cardHeading p {
   margin: 6px 0 0;
   color: var(--muted);
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 10px;
 }
 
@@ -337,7 +335,7 @@
   width: 27px;
   height: 27px;
   flex: 0 0 27px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   color: var(--muted);
   background: transparent;
   font-size: 18px;
@@ -345,24 +343,25 @@
 }
 
 .iconButton:hover:not(:disabled) {
-  border-color: var(--danger);
-  color: var(--danger);
+  border-color: var(--ink);
+  color: var(--black);
+  background: var(--ink);
 }
 
 .editButton {
   width: 100%;
   margin-top: 14px;
   padding: 9px 10px;
-  border: 1px solid var(--line);
-  color: var(--acid-soft);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
   background: transparent;
   font-size: 11px;
 }
 
 .editButton:hover {
-  border-color: var(--acid);
-  color: #0a100b;
-  background: var(--acid);
+  border-color: var(--ink);
+  color: var(--black);
+  background: var(--ink);
 }
 
 .empty {
@@ -370,21 +369,20 @@
   min-height: 260px;
   place-content: center;
   justify-items: center;
-  border: 1px solid var(--line);
+  border: 1px dashed var(--line-strong);
   color: var(--muted);
   text-align: center;
-  background: rgba(17, 24, 22, 0.5);
+  background: var(--panel);
 }
 
 .emptyMark {
-  color: var(--acid);
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  color: var(--ink);
   font-size: 12px;
 }
 
 .empty h3 {
   margin: 12px 0 5px;
-  color: #edf4ef;
+  color: var(--ink);
   font-size: 20px;
 }
 
@@ -393,23 +391,163 @@
   font-size: 13px;
 }
 
-.footer {
+.recipesSection {
+  margin-top: clamp(56px, 6vw, 84px);
+}
+
+.recipeToolbar {
   display: flex;
+  margin-bottom: 18px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.recipeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.secondaryButton {
+  min-height: 40px;
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  background: var(--panel);
+  font-size: 11px;
+  transition:
+    background 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.secondaryButton:hover:not(:disabled) {
+  border-color: var(--ink);
+  color: var(--black);
+  background: var(--ink);
+}
+
+.dangerButton {
+  border-style: dashed;
+}
+
+.selectAllRecipes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.selectAllRecipes input,
+.recipeRow input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+.recipeList {
+  border-top: 1px solid var(--line-strong);
+}
+
+.recipeRow {
+  display: grid;
+  padding: 16px 18px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--line-strong);
+  border-top: 0;
+  background: var(--panel);
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.recipeRow:hover {
+  background: var(--panel-raised);
+}
+
+.recipeRowSelected {
+  border-color: var(--ink);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.recipeInfo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.recipeInfo strong {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recipeInfo small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.recipeRevision {
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 10px;
+}
+
+.recipesEmpty {
+  min-height: 190px;
+}
+
+.footer {
+  display: grid;
   width: min(1440px, calc(100% - clamp(24px, 6vw, 96px)));
   margin: 0 auto;
   padding: 20px 0 28px;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: 16px;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--line-strong);
   color: var(--muted);
-  font-family: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
   font-size: 10px;
   letter-spacing: 0.03em;
 }
 
 .version {
-  color: var(--acid-soft);
+  justify-self: end;
+  color: var(--dim);
+}
+
+.githubLink {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  justify-self: center;
+  align-self: center;
+  place-items: center;
+  color: var(--ink);
+  line-height: 0;
+  text-decoration: none;
+}
+
+.githubIcon {
+  display: block;
+  width: 19px;
+  height: 19px;
+}
+
+.githubLink:hover {
+  color: var(--muted);
 }
 
 @keyframes spin {
@@ -431,10 +569,6 @@
     gap: 28px;
   }
 
-  .counter {
-    width: 100%;
-  }
-
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -447,9 +581,19 @@
     gap: 16px;
   }
 
+  .footer {
+    row-gap: 12px;
+  }
+
+  .version {
+    grid-column: 1 / -1;
+    justify-self: end;
+  }
+
   .dropZone {
     margin: 36px 0 48px;
-    padding: 24px;
+    min-height: 148px;
+    padding: 30px 24px;
     grid-template-columns: auto minmax(0, 1fr);
   }
 
@@ -464,12 +608,30 @@
     gap: 8px;
   }
 
-  .sectionHeading h2 {
+  .sectionTitle {
     margin-bottom: 0;
   }
 
-  .sectionHeading span {
+  .sectionHeading > span {
     margin-bottom: 14px;
+  }
+
+  .recipeToolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .recipeActions {
+    width: 100%;
+  }
+
+  .secondaryButton {
+    flex: 1 1 auto;
+  }
+
+  .recipeRow {
+    padding: 14px;
+    gap: 12px;
   }
 
   .grid {

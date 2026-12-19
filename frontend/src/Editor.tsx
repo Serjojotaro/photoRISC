@@ -85,6 +85,9 @@ export default function Editor({ asset, onBack }: Props) {
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [collapsedCategories, setCollapsedCategories] = useState<Set<string>>(
+    () => new Set(),
+  );
   const initialized = useRef(false);
 
   const effectMap = useMemo(
@@ -104,7 +107,7 @@ export default function Editor({ asset, onBack }: Props) {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getEffects(), getRecipes(asset.id)])
+    Promise.all([getEffects(), getRecipes()])
       .then(([availableEffects, savedRecipes]) => {
         if (cancelled) {
           return;
@@ -131,7 +134,7 @@ export default function Editor({ asset, onBack }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [asset.id]);
+  }, []);
 
   useEffect(() => {
     if (!initialized.current) {
@@ -208,6 +211,18 @@ export default function Editor({ asset, onBack }: Props) {
     const operation = newOperation(effect);
     commit([...operations, operation]);
     setSelectedOperationId(operation.id);
+  }
+
+  function toggleCategory(category: string) {
+    setCollapsedCategories((current) => {
+      const next = new Set(current);
+      if (next.has(category)) {
+        next.delete(category);
+      } else {
+        next.add(category);
+      }
+      return next;
+    });
   }
 
   function patchOperation(
@@ -351,6 +366,7 @@ export default function Editor({ asset, onBack }: Props) {
       }
       let job = await createExport(
         saved.recipe_id,
+        asset.id,
         exportFormat,
         exportFormat === "jpeg" ? exportQuality : null,
       );
@@ -420,25 +436,50 @@ export default function Editor({ asset, onBack }: Props) {
               },
               {},
             ),
-          ).map(([category, categoryEffects]) => (
-            <section className={styles.effectGroup} key={category}>
-              <h3>{CATEGORY_NAMES[category] || category}</h3>
-              {categoryEffects.map((effect) => (
+          ).map(([category, categoryEffects]) => {
+            const categoryName = CATEGORY_NAMES[category] || category;
+            const collapsed = collapsedCategories.has(category);
+            const groupItemsId = `effect-group-${category}`;
+            return (
+              <section
+                className={`${styles.effectGroup} ${
+                  collapsed ? styles.effectGroupCollapsed : ""
+                }`}
+                key={category}
+              >
                 <button
-                  className={styles.effectButton}
+                  className={styles.effectGroupToggle}
                   type="button"
-                  key={effect.id}
-                  onClick={() => addEffect(effect)}
+                  aria-expanded={!collapsed}
+                  aria-controls={groupItemsId}
+                  onClick={() => toggleCategory(category)}
                 >
-                  <span>{effect.display_name}</span>
-                  <small>{effect.description}</small>
-                  {effect.mutates_encoded_data && (
-                    <em className={styles.codecBadge}>JPEG bitstream</em>
-                  )}
+                  <span>{categoryName}</span>
+                  <span className={styles.effectGroupIndicator} aria-hidden="true">
+                    {collapsed ? "+" : "−"}
+                  </span>
                 </button>
-              ))}
-            </section>
-          ))}
+                {collapsed ? null : (
+                  <div className={styles.effectGroupItems} id={groupItemsId}>
+                    {categoryEffects.map((effect) => (
+                      <button
+                        className={styles.effectButton}
+                        type="button"
+                        key={effect.id}
+                        onClick={() => addEffect(effect)}
+                      >
+                        <span>{effect.display_name}</span>
+                        <small>{effect.description}</small>
+                        {effect.mutates_encoded_data && (
+                          <em className={styles.codecBadge}>JPEG bitstream</em>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })}
         </aside>
 
         <section className={styles.previewPanel}>
