@@ -11,6 +11,7 @@ import {
   getRender,
   updateRecipe,
 } from "./api";
+import { createId } from "./id";
 import ParamControl from "./ParamControl";
 import type {
   Asset,
@@ -40,7 +41,7 @@ function newSeed(): number {
 
 function newOperation(effect: EffectDefinition): Operation {
   return {
-    id: crypto.randomUUID(),
+    id: createId(),
     type: effect.id,
     enabled: true,
     params: { ...effect.default_params },
@@ -265,7 +266,7 @@ export default function Editor({ asset, onBack }: Props) {
     }
     const copy: Operation = {
       ...source,
-      id: crypto.randomUUID(),
+      id: createId(),
       params: { ...source.params },
       seed: source.seed === null ? null : newSeed(),
     };

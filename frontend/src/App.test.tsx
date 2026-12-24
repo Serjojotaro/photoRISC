@@ -174,6 +174,10 @@ describe("App", () => {
     const requestCapture: { body: Record<string, unknown> | null } = {
       body: null,
     };
+    const originalCrypto = globalThis.crypto;
+    vi.stubGlobal("crypto", {
+      getRandomValues: originalCrypto.getRandomValues.bind(originalCrypto),
+    });
 
     vi.stubGlobal(
       "fetch",
